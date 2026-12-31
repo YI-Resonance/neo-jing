@@ -1,0 +1,2773 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新景律：基督教信仰仿唐近體詩集</title>
+    <!-- 引入 Google Fonts：霞鶩文楷（溫潤楷體）、Cormorant Garamond（古典英文襯線體） -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=LXGW+WenKai+TC:wght@300;400&display=swap" rel="stylesheet">
+    <script>
+        // 提前於 <head> 定義全域圖片回退函式，避免頁面尚未解析到底部腳本時觸發 onerror 找不到函式
+        window.handleImageFallback = function(imgEl) {
+            if (!imgEl) return;
+            if (!imgEl.dataset.triedAlt) {
+                imgEl.dataset.triedAlt = '1';
+                if (/\.jpg$/i.test(imgEl.src)) {
+                    imgEl.src = imgEl.src.replace(/\.jpg$/i, '.png');
+                    return;
+                } else if (/\.png$/i.test(imgEl.src)) {
+                    imgEl.src = imgEl.src.replace(/\.png$/i, '.jpg');
+                    return;
+                }
+            }
+            imgEl.style.display = 'none';
+            if (imgEl.nextElementSibling) {
+                imgEl.nextElementSibling.style.display = 'block';
+            }
+        };
+    </script>
+    
+    <style>
+        /* ==========================================================================
+           設計系統：午後書房・象牙棉紙・黛藍深褐墨・景教絳紫點綴
+           ========================================================================== */
+        :root {
+            --paper-bg: #F6F3EB;           /* 象牙白棉紙底色 */
+            --paper-sunlight: radial-gradient(circle at 85% 12%, rgba(255, 248, 232, 0.72) 0%, rgba(246, 243, 235, 0) 60%);
+            --ink-primary: #2B2A29;        /* 深褐墨（正文主色） */
+            --ink-secondary: #3E4A59;      /* 黛藍墨（詩題、序跋與資訊） */
+            --ink-muted: #969086;          /* 淡灰褐（標籤與頁碼） */
+            --ink-accent: #9E3A68;         /* 景教絳紫（呼應新景律題款，用於註釋與互動標記） */
+            --border-hairline: rgba(150, 144, 134, 0.28);
+            --font-kai: "LXGW WenKai TC", "BiauKai", "DFKai-SB", "標楷體", "Kaiti TC", serif;
+            --font-en: "Cormorant Garamond", "Georgia", "Times New Roman", serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100%;
+            background-color: var(--paper-bg);
+            color: var(--ink-primary);
+            font-family: var(--font-kai);
+            font-size: 18px;
+            overflow-x: hidden;
+            overflow-y: auto;
+            user-select: text;
+        }
+
+        /* ==========================================================================
+           質感層次：極微弱棉紙纖維紋理與午後窗光
+           ========================================================================== */
+        .paper-texture {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 10;
+            opacity: 0.32;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paperNoise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperNoise)' opacity='0.14'/%3E%3C/svg%3E");
+        }
+
+        .sunlight-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            background: var(--paper-sunlight);
+        }
+
+        .book-container {
+            position: relative;
+            z-index: 5;
+            margin-left: 280px;
+            width: calc(100% - 280px);
+            min-height: 100vh;
+            padding: 6.5vh 5vw 14vh;
+            transition: margin-left 0.25s ease, width 0.25s ease;
+        }
+
+        /* 總目次頁模式：隱藏左側目錄欄，主書頁與底部導覽列全幅置中 */
+        body.is-toc-view .sidebar-toc {
+            display: none;
+        }
+
+        body.is-toc-view .book-container {
+            margin-left: 0;
+            width: 100%;
+        }
+
+        body.is-toc-view .nav-footer {
+            left: 0;
+        }
+
+        /* ==========================================================================
+           左側固定目錄側欄（含頂端搜尋功能）
+           ========================================================================== */
+        .sidebar-toc {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 280px;
+            z-index: 40;
+            background-color: rgba(242, 238, 228, 0.94);
+            border-right: 1px solid var(--border-hairline);
+            padding: 2.2rem 1.4rem 5.5rem;
+            display: flex;
+            flex-direction: column;
+            backdrop-filter: blur(4px);
+            transition: transform 0.28s ease;
+        }
+
+        .sidebar-header {
+            padding-bottom: 1.1rem;
+            margin-bottom: 1.1rem;
+            border-bottom: 1px solid var(--border-hairline);
+        }
+
+        .sidebar-book-title {
+            font-size: 1.35rem;
+            font-weight: 400;
+            letter-spacing: 0.25em;
+            color: var(--ink-primary);
+            cursor: pointer;
+            margin-bottom: 0.25rem;
+        }
+
+        .sidebar-book-title:hover {
+            color: var(--ink-accent);
+        }
+
+        .sidebar-book-sub {
+            font-size: 0.8rem;
+            letter-spacing: 0.16em;
+            color: var(--ink-muted);
+        }
+
+        .sidebar-search-box {
+            position: relative;
+            margin-bottom: 1.2rem;
+        }
+
+        .sidebar-search-input {
+            width: 100%;
+            background-color: rgba(255, 253, 249, 0.72);
+            border: 1px solid rgba(150, 144, 134, 0.35);
+            border-radius: 2px;
+            padding: 0.55rem 2rem 0.55rem 0.85rem;
+            font-family: var(--font-kai);
+            font-size: 0.9rem;
+            letter-spacing: 0.06em;
+            color: var(--ink-primary);
+            outline: none;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .sidebar-search-input::placeholder {
+            color: var(--ink-muted);
+            font-size: 0.86rem;
+        }
+
+        .sidebar-search-input:focus {
+            background-color: #FFFDF9;
+            border-color: var(--ink-accent);
+        }
+
+        .sidebar-search-clear {
+            position: absolute;
+            right: 0.5rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--ink-muted);
+            font-size: 0.95rem;
+            cursor: pointer;
+            padding: 0.2rem 0.35rem;
+            display: none;
+        }
+
+        .sidebar-search-clear.is-visible {
+            display: block;
+        }
+
+        .sidebar-search-clear:hover {
+            color: var(--ink-accent);
+        }
+
+        .sidebar-list {
+            list-style: none;
+            overflow-y: auto;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            padding-right: 0.2rem;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: baseline;
+            gap: 0.65rem;
+            padding: 0.6rem 0.75rem;
+            border-radius: 2px;
+            cursor: pointer;
+            font-size: 0.98rem;
+            line-height: 1.55;
+            letter-spacing: 0.08em;
+            color: var(--ink-secondary);
+            border-left: 2px solid transparent;
+            transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+        }
+
+        .sidebar-item:hover {
+            background-color: rgba(255, 253, 249, 0.65);
+            color: var(--ink-primary);
+        }
+
+        .sidebar-item.is-active {
+            background-color: rgba(158, 58, 104, 0.07);
+            color: var(--ink-accent);
+            border-left-color: var(--ink-accent);
+        }
+
+        .sidebar-item-num {
+            font-size: 0.82rem;
+            color: var(--ink-muted);
+            flex-shrink: 0;
+        }
+
+        .sidebar-item.is-active .sidebar-item-num {
+            color: var(--ink-accent);
+        }
+
+        .sidebar-empty-hint {
+            padding: 1.5rem 0.5rem;
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--ink-muted);
+            letter-spacing: 0.12em;
+        }
+
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(43, 42, 41, 0.22);
+            z-index: 35;
+        }
+
+        /* ==========================================================================
+           單首詩分區架構：置頂橫排詩題 -> 左格律圖右直排資料 -> 橫排詩文箋注 -> 橫排自述
+           ========================================================================== */
+        .upper-sheet {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 780px;
+            margin: 0 auto;
+        }
+
+        /* 1. 詩題置頂，橫排 */
+        .poem-top-header {
+            width: 100%;
+            text-align: center;
+            margin-bottom: 2.8rem;
+            padding-bottom: 1.4rem;
+            border-bottom: 1px solid var(--border-hairline);
+        }
+
+        .poem-title {
+            font-size: 1.95rem;
+            font-weight: 400;
+            letter-spacing: 0.22em;
+            color: var(--ink-primary);
+            line-height: 1.6;
+        }
+
+        /* 2. 標題下方：左面為格律圖；右面為詩作資料（直排牌記） */
+        .meta-prosody-grid {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 165px;
+            gap: 1.8rem;
+            align-items: center;
+            margin-bottom: 3rem;
+        }
+
+        .poem-meta-right {
+            writing-mode: vertical-rl;
+            text-orientation: upright;
+            justify-self: center;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1.25rem;
+            max-height: 390px;
+            font-size: 0.98rem;
+            letter-spacing: 0.15em;
+            color: var(--ink-secondary);
+            line-height: 1.8;
+            padding: 0.4rem 0 0.4rem 0.95rem;
+            border-left: 1px solid var(--border-hairline);
+        }
+
+        .poem-meta-right > div {
+            display: flex;
+            align-items: baseline;
+            gap: 0.45rem;
+        }
+
+        .poem-meta-right .meta-label {
+            color: var(--ink-muted);
+            font-size: 0.86rem;
+        }
+
+        .prosody-left-box {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.4rem;
+        }
+
+        .prosody-image-frame {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .prosody-image-frame img {
+            max-width: 100%;
+            max-height: 440px;
+            width: auto;
+            height: auto;
+            display: block;
+            padding: 10px;
+            background-color: #FFFDFB;
+            border: 1px solid rgba(150, 144, 134, 0.38);
+            outline: 1px solid rgba(150, 144, 134, 0.16);
+            outline-offset: -5px;
+            box-shadow: 0 10px 28px rgba(43, 42, 41, 0.06), 0 2px 6px rgba(43, 42, 41, 0.03);
+        }
+
+        .slot-placeholder-box {
+            width: 100%;
+            padding: 2.2rem 1.5rem;
+            border: 1px dashed rgba(150, 144, 134, 0.4);
+            background-color: rgba(255, 255, 255, 0.22);
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--ink-muted);
+            letter-spacing: 0.15em;
+            line-height: 1.9;
+        }
+
+        /* 3. 下方為詩文箋注，橫排（常駐顯示，附景教絳紫標題） */
+        .annotated-poem-section {
+            width: 100%;
+            max-width: 720px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 2.8rem;
+            padding: 1.6rem 2rem;
+            background-color: rgba(255, 253, 249, 0.55);
+            border-top: 1px solid var(--border-hairline);
+            border-bottom: 1px solid var(--border-hairline);
+        }
+
+        .poem-body-horizontal {
+            font-size: 1.48rem;
+            line-height: 2.4;
+            letter-spacing: 0.18em;
+            color: var(--ink-primary);
+            text-align: center;
+            white-space: pre-line;
+            width: 100%;
+        }
+
+        /* 4. 再下方為作者自述，橫排 */
+        .author-note-horizontal {
+            width: 100%;
+            max-width: 720px;
+            padding: 1.6rem 2rem;
+            background-color: rgba(255, 255, 255, 0.28);
+            border-left: 2px solid rgba(158, 58, 104, 0.35);
+            text-align: left;
+        }
+
+        .horizontal-sub-heading {
+            font-size: 1.05rem;
+            letter-spacing: 0.22em;
+            color: var(--ink-accent);
+            margin-bottom: 0.95rem;
+            font-weight: 400;
+        }
+
+        .author-note-text {
+            font-size: 1.12rem;
+            line-height: 2.1;
+            letter-spacing: 0.08em;
+            color: var(--ink-secondary);
+            white-space: pre-line;
+        }
+
+        /* ==========================================================================
+           互動註釋標記與懸停箋注方格 (Hover Footnotes - 景教絳紫色)
+           ========================================================================== */
+        .note-ref {
+            display: inline-block;
+            font-size: 0.72em;
+            color: var(--ink-accent);
+            cursor: help;
+            padding: 0 0.15em;
+            margin-left: 0.1em;
+            vertical-align: super;
+            letter-spacing: 0.04em;
+        }
+
+        .footnote-popover {
+            position: fixed;
+            z-index: 100;
+            width: 340px;
+            max-width: calc(100vw - 24px);
+            background-color: #FAF7F0;
+            border: 1px solid rgba(158, 58, 104, 0.38);
+            box-shadow: 0 12px 30px rgba(43, 42, 41, 0.14);
+            padding: 1.05rem 1.25rem;
+            border-radius: 3px;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            user-select: text;
+            transition: opacity 0.18s ease;
+        }
+
+        .footnote-popover.is-visible {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .footnote-popover-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 0.55rem;
+            padding-bottom: 0.4rem;
+            border-bottom: 1px solid var(--border-hairline);
+        }
+
+        .footnote-popover-title {
+            font-size: 0.95rem;
+            color: var(--ink-accent);
+            letter-spacing: 0.15em;
+        }
+
+        .footnote-copy-btn {
+            background: rgba(158, 58, 104, 0.08);
+            border: 1px solid rgba(158, 58, 104, 0.28);
+            border-radius: 2px;
+            padding: 0.18rem 0.55rem;
+            font-family: var(--font-kai);
+            font-size: 0.82rem;
+            letter-spacing: 0.1em;
+            color: var(--ink-accent);
+            cursor: pointer;
+            transition: background-color 0.18s ease, color 0.18s ease;
+        }
+
+        .footnote-copy-btn:hover {
+            background-color: var(--ink-accent);
+            color: #FFFDFB;
+        }
+
+        .footnote-popover-content {
+            font-size: 1rem;
+            line-height: 1.8;
+            color: var(--ink-primary);
+            letter-spacing: 0.05em;
+            white-space: pre-line;
+            word-break: break-word;
+        }
+
+        .footnote-popover-content a {
+            color: var(--ink-accent);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        /* ==========================================================================
+           總目次與外圍篇章（橫排書目索引、詩作總序、作者簡介、附錄）
+           ========================================================================== */
+        .index-sheet {
+            width: 100%;
+            max-width: 1120px;
+            margin: 0 auto;
+        }
+
+        .index-hero {
+            text-align: center;
+            padding-bottom: 2.2rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border-hairline);
+        }
+
+        .index-main-title {
+            font-size: 2.05rem;
+            font-weight: 400;
+            letter-spacing: 0.2em;
+            color: var(--ink-primary);
+            line-height: 1.55;
+        }
+
+        .index-en-subtitle {
+            font-family: var(--font-en);
+            font-size: 1.25rem;
+            font-style: italic;
+            letter-spacing: 0.08em;
+            color: var(--ink-secondary);
+            margin-top: 0.35rem;
+        }
+
+        .index-mandorla-box {
+            margin: 1.8rem auto 0.5rem;
+            text-align: center;
+        }
+
+        .index-mandorla-box img {
+            max-width: 440px;
+            width: 85%;
+            height: auto;
+            display: block;
+            margin: 0 auto 0.75rem;
+            padding: 8px;
+            background-color: #FFFDFB;
+            border: 1px solid rgba(150, 144, 134, 0.32);
+            box-shadow: 0 8px 22px rgba(43, 42, 41, 0.05);
+        }
+
+        .index-motto {
+            font-size: 1.05rem;
+            letter-spacing: 0.24em;
+            color: var(--ink-accent);
+        }
+
+        /* 書卷篇章切換籤（詩作目錄 / 新景律宣言與總序 / 作者簡介 / 附錄） */
+        .index-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.4rem;
+            margin-bottom: 2.4rem;
+            padding-bottom: 0.9rem;
+            border-bottom: 1px solid var(--border-hairline);
+        }
+
+        .index-tab-btn {
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            padding: 0.45rem 0.6rem;
+            font-family: var(--font-kai);
+            font-size: 1.05rem;
+            letter-spacing: 0.2em;
+            color: var(--ink-secondary);
+            cursor: pointer;
+            transition: color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .index-tab-btn:hover {
+            color: var(--ink-primary);
+        }
+
+        .index-tab-btn.is-active {
+            color: var(--ink-accent);
+            border-bottom-color: var(--ink-accent);
+        }
+
+        /* 總目次頁專用內建搜尋欄 */
+        .toc-search-wrap {
+            position: relative;
+            max-width: 460px;
+            margin: 0 auto 2rem;
+        }
+
+        .toc-search-input {
+            width: 100%;
+            background-color: rgba(255, 253, 249, 0.78);
+            border: 1px solid rgba(150, 144, 134, 0.38);
+            border-radius: 2px;
+            padding: 0.65rem 2.2rem 0.65rem 1.1rem;
+            font-family: var(--font-kai);
+            font-size: 0.98rem;
+            letter-spacing: 0.08em;
+            color: var(--ink-primary);
+            outline: none;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .toc-search-input::placeholder {
+            color: var(--ink-muted);
+        }
+
+        .toc-search-input:focus {
+            background-color: #FFFDF9;
+            border-color: var(--ink-accent);
+        }
+
+        .toc-search-clear {
+            position: absolute;
+            right: 0.65rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--ink-muted);
+            font-size: 1rem;
+            cursor: pointer;
+            padding: 0.2rem 0.4rem;
+            display: none;
+        }
+
+        .toc-search-clear.is-visible {
+            display: block;
+        }
+
+        .toc-search-clear:hover {
+            color: var(--ink-accent);
+        }
+
+        /* 典雅橫排多維度書目索引表（無粗重黑線，極簡紙紋分隔） */
+        .catalog-table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .catalog-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.96rem;
+            line-height: 1.75;
+        }
+
+        .catalog-table th {
+            font-weight: 400;
+            font-size: 0.88rem;
+            letter-spacing: 0.16em;
+            color: var(--ink-muted);
+            padding: 0.85rem 0.75rem;
+            border-bottom: 1px solid rgba(150, 144, 134, 0.42);
+            white-space: nowrap;
+        }
+
+        .catalog-table td {
+            padding: 1.05rem 0.75rem;
+            vertical-align: top;
+            border-bottom: 1px solid rgba(150, 144, 134, 0.2);
+            color: var(--ink-primary);
+        }
+
+        .catalog-row {
+            cursor: pointer;
+            transition: background-color 0.18s ease;
+        }
+
+        .catalog-row:hover {
+            background-color: rgba(158, 58, 104, 0.045);
+        }
+
+        .catalog-code {
+            font-family: var(--font-en);
+            font-size: 0.95rem;
+            color: var(--ink-accent);
+            letter-spacing: 0.08em;
+            white-space: nowrap;
+        }
+
+        .catalog-title-zh {
+            font-size: 1.08rem;
+            color: var(--ink-primary);
+            letter-spacing: 0.08em;
+        }
+
+        .catalog-row:hover .catalog-title-zh {
+            color: var(--ink-accent);
+        }
+
+        .catalog-title-en {
+            font-family: var(--font-en);
+            font-style: italic;
+            font-size: 0.92rem;
+            color: var(--ink-muted);
+            margin-top: 0.2rem;
+            line-height: 1.45;
+        }
+
+        .catalog-tag {
+            display: inline-block;
+            font-size: 0.88rem;
+            color: var(--ink-secondary);
+            letter-spacing: 0.06em;
+        }
+
+        .catalog-keywords {
+            font-size: 0.86rem;
+            color: var(--ink-muted);
+            letter-spacing: 0.05em;
+            line-height: 1.65;
+        }
+
+        /* 總序、作者簡介、附錄長文版面 */
+        .prose-article-box {
+            max-width: 740px;
+            margin: 0 auto;
+            padding: 2rem 2.2rem;
+            background-color: rgba(255, 253, 249, 0.45);
+            border-top: 1px solid var(--border-hairline);
+            border-bottom: 1px solid var(--border-hairline);
+        }
+
+        .prose-article-title {
+            font-size: 1.42rem;
+            font-weight: 400;
+            letter-spacing: 0.22em;
+            color: var(--ink-primary);
+            margin-bottom: 1.4rem;
+            text-align: center;
+        }
+
+        .prose-article-body {
+            font-size: 1.1rem;
+            line-height: 2.15;
+            letter-spacing: 0.08em;
+            color: var(--ink-secondary);
+            white-space: pre-line;
+        }
+
+        .is-hidden {
+            display: none !important;
+        }
+
+        /* ==========================================================================
+           下半屏：意境示意圖、英文雙欄對照與置底圖例
+           ========================================================================== */
+        .lower-sheet {
+            width: 100%;
+            max-width: 820px;
+            margin: 3.5rem auto 0;
+            padding-top: 3rem;
+            border-top: 1px solid var(--border-hairline);
+        }
+
+        .mood-image-section {
+            margin-bottom: 3rem;
+            text-align: center;
+        }
+
+        .mood-image-section img {
+            max-width: 100%;
+            max-height: 400px;
+            border-radius: 2px;
+            box-shadow: 0 8px 24px rgba(43, 42, 41, 0.06);
+        }
+
+        .image-caption {
+            margin-top: 0.8rem;
+            font-size: 0.85rem;
+            color: var(--ink-muted);
+            letter-spacing: 0.15em;
+        }
+
+        .english-section {
+            font-family: var(--font-en);
+            color: var(--ink-primary);
+        }
+
+        .en-section-label {
+            font-size: 0.92rem;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            color: var(--ink-muted);
+            margin-bottom: 0.45rem;
+        }
+
+        .en-poem-title {
+            font-size: 1.5rem;
+            font-weight: normal;
+            font-style: italic;
+            color: var(--ink-primary);
+            margin-bottom: 1.4rem;
+        }
+
+        .translation-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 2.2rem;
+            font-size: 1.05rem;
+            line-height: 1.7;
+        }
+
+        .translation-table th {
+            text-align: left;
+            font-weight: normal;
+            font-style: italic;
+            font-size: 0.95rem;
+            color: var(--ink-muted);
+            padding: 0.65rem 0.85rem;
+            border-bottom: 1px solid rgba(150, 144, 134, 0.35);
+        }
+
+        .translation-table td {
+            padding: 0.85rem 0.8rem;
+            vertical-align: top;
+            border-bottom: 1px solid rgba(150, 144, 134, 0.16);
+            color: var(--ink-primary);
+        }
+
+        .translation-table td.line-num {
+            width: 2.2rem;
+            color: var(--ink-muted);
+            font-size: 0.82rem;
+            padding-left: 0;
+        }
+
+        .en-statement-block {
+            padding-left: 1.35rem;
+            border-left: 1px solid rgba(150, 144, 134, 0.4);
+            font-family: var(--font-en);
+            font-size: 1.04rem;
+            line-height: 1.8;
+            color: var(--ink-secondary);
+        }
+
+        .en-statement-block h4 {
+            font-weight: normal;
+            font-style: italic;
+            font-size: 1.08rem;
+            color: var(--ink-primary);
+            margin-bottom: 0.8rem;
+        }
+
+        .en-statement-block p {
+            margin-bottom: 0.85rem;
+        }
+
+        .en-credit {
+            margin-top: 1.2rem;
+            font-size: 0.8rem;
+            font-style: italic;
+            color: var(--ink-muted);
+        }
+
+        /* 5. 置底圖例圖片區 */
+        .legend-bottom-section {
+            margin-top: 3rem;
+            padding-top: 2.5rem;
+            border-top: 1px dashed rgba(150, 144, 134, 0.35);
+            text-align: center;
+        }
+
+        .legend-bottom-section img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+        }
+
+        /* ==========================================================================
+           底部極簡翻頁導覽列（符合直排動線：左側為「下一首」，右側為「上一首」）
+           ========================================================================== */
+        .nav-footer {
+            position: fixed;
+            bottom: 0;
+            left: 280px;
+            right: 0;
+            padding: 1.1rem 5vw;
+            background: linear-gradient(to top, var(--paper-bg) 65%, rgba(246, 243, 235, 0));
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 30;
+            font-size: 0.85rem;
+            letter-spacing: 0.25em;
+            color: var(--ink-muted);
+            transition: left 0.25s ease;
+        }
+
+        .nav-group {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            font-family: var(--font-kai);
+            font-size: 0.96rem;
+            letter-spacing: 0.25em;
+            color: var(--ink-secondary);
+            cursor: pointer;
+            padding: 0.45rem 0.25rem;
+        }
+
+        .nav-btn:hover {
+            color: var(--ink-primary);
+        }
+
+        .nav-btn:disabled {
+            color: transparent;
+            pointer-events: none;
+        }
+
+        .page-indicator {
+            font-size: 0.9rem;
+            color: var(--ink-muted);
+            letter-spacing: 0.2em;
+        }
+
+        /* ==========================================================================
+           手機與窄螢幕適配
+           ========================================================================== */
+        @media (max-width: 960px) {
+            .sidebar-toc {
+                transform: translateX(-100%);
+                box-shadow: 8px 0 28px rgba(43, 42, 41, 0.12);
+            }
+            .sidebar-toc.is-open {
+                transform: translateX(0);
+            }
+            .sidebar-backdrop.is-open {
+                display: block;
+            }
+            .book-container {
+                margin-left: 0;
+                width: 100%;
+            }
+            .nav-footer {
+                left: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            html, body {
+                font-size: 16px;
+            }
+            .book-container {
+                padding: 5vh 5vw 13vh;
+            }
+            .index-main-title {
+                font-size: 1.55rem;
+            }
+            .prose-article-box {
+                padding: 1.4rem 1.2rem;
+            }
+            .poem-title {
+                font-size: 1.48rem;
+                letter-spacing: 0.14em;
+            }
+            .meta-prosody-grid {
+                grid-template-columns: 1fr;
+                gap: 1.8rem;
+            }
+            .poem-meta-right {
+                order: 2;
+                justify-self: center;
+                max-height: 290px;
+                margin-top: 0.4rem;
+            }
+            .prosody-left-box {
+                order: 1;
+            }
+            .prosody-image-frame img {
+                max-width: 96%;
+            }
+            .poem-body-horizontal {
+                font-size: 1.25rem;
+                line-height: 2.2;
+            }
+            .annotated-poem-section {
+                padding: 1.3rem 1.1rem;
+            }
+            .author-note-horizontal {
+                padding: 1.3rem 1.25rem;
+            }
+            .translation-table th,
+            .translation-table td {
+                padding: 0.7rem 0.45rem;
+                font-size: 0.95rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 視覺氛圍層：棉紙纖維與午後微光 -->
+    <div class="sunlight-overlay"></div>
+    <div class="paper-texture"></div>
+
+    <!-- 窄螢幕側欄背景遮罩 -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <!-- 左側固定目錄側欄（頂端附搜尋功能） -->
+    <aside id="sidebar-toc" class="sidebar-toc" aria-label="詩集目錄與搜尋">
+        <div class="sidebar-header">
+            <div id="sidebar-book-title" class="sidebar-book-title" title="返回總目次頁">新景律</div>
+            <div id="sidebar-book-sub" class="sidebar-book-sub">基督教信仰仿唐近體詩集</div>
+        </div>
+
+        <div class="sidebar-search-box">
+            <input type="text" id="sidebar-search-input" class="sidebar-search-input" placeholder="檢索詩題、聖經、典故或關鍵字…" aria-label="搜尋詩作">
+            <button type="button" id="sidebar-search-clear" class="sidebar-search-clear" title="清除搜尋">✕</button>
+        </div>
+
+        <ul id="sidebar-list" class="sidebar-list">
+            <!-- 由腳本動態生成目錄項目 -->
+        </ul>
+    </aside>
+
+    <!-- 全局懸停註釋浮動方格 -->
+    <div id="footnote-popover" class="footnote-popover" role="tooltip">
+        <div class="footnote-popover-header">
+            <div id="footnote-popover-title" class="footnote-popover-title"></div>
+            <button type="button" id="footnote-copy-btn" class="footnote-copy-btn" title="複製整則註釋文字">複製</button>
+        </div>
+        <div id="footnote-popover-content" class="footnote-popover-content"></div>
+    </div>
+
+    <!-- ==========================================================================
+         【Dreamweaver 所見即所得編輯區：總目次與外圍篇章】
+         你可以直接在 Dreamweaver 設計檢視中點擊下方表格儲存格修改文字，
+         或在最後一列按 Tab 鍵新增一列！左側目錄與搜尋器會自動同步讀取此表。
+         ========================================================================== -->
+    <section id="static-toc-view" class="book-container">
+        <div class="index-sheet">
+            <header class="index-hero">
+                <h1 class="index-main-title">新景律：基督教信仰仿唐近體詩集</h1>
+                <div class="index-en-subtitle">Luminous Rhythm of Neo-Jing</div>
+                
+                <div class="index-mandorla-box">
+                    <img src="logo_mandorla-01.jpg" alt="《承唐律韻．鑄大公魂》：新景律宣言" onerror="handleImageFallback(this)">
+                    <div class="slot-placeholder-box" style="display:none; max-width:440px; margin:0 auto 0.75rem;">
+                        【新景律徽記圖預留位】<br>
+                        請確認 logo_mandorla-01.jpg 已放入同資料夾
+                    </div>
+                    <div class="index-motto">《承唐律韻．鑄大公魂》：新景律宣言</div>
+                </div>
+            </header>
+
+            <nav class="index-tabs" aria-label="詩集總目與篇章切換">
+                <button type="button" class="index-tab-btn is-active" data-tab="catalog" onclick="switchIndexTab('catalog')">詩作總目</button>
+                <button type="button" class="index-tab-btn" data-tab="preface" onclick="switchIndexTab('preface')">新景律宣言與總序</button>
+                <button type="button" class="index-tab-btn" data-tab="authorBio" onclick="switchIndexTab('authorBio')">作者簡介</button>
+                <button type="button" class="index-tab-btn" data-tab="appendix" onclick="switchIndexTab('appendix')">附錄</button>
+            </nav>
+
+            <!-- 1. 詩作總目表格（在 Dreamweaver 設計檢視中可直接點擊修改或新增列） -->
+            <div id="tab-panel-catalog">
+                <div class="toc-search-wrap">
+                    <input type="text" id="toc-search-input" class="toc-search-input"
+                           placeholder="檢索詩題、聖經章節、典故、體裁或關鍵詞…"
+                           aria-label="搜尋詩作總目">
+                    <button type="button" id="toc-search-clear" class="toc-search-clear" title="清除搜尋">✕</button>
+                </div>
+
+                <div class="catalog-table-wrap">
+                    <table class="catalog-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 4.2rem;">編號</th>
+                                <th style="min-width: 185px;">詩題</th>
+                                <th style="min-width: 105px;">體裁</th>
+                                <th style="min-width: 210px;">內容簡介</th>
+                                <th style="min-width: 115px;">相關聖經章節</th>
+                                <th style="min-width: 110px;">跨文化內容</th>
+                                <th style="min-width: 130px;">關鍵詞</th>
+                            </tr>
+                        </thead>
+                        <tbody id="toc-catalog-tbody">
+                            <!-- 第 1 列：編號 001（對應下方 poems 陣列第 1 首） -->
+                            <tr class="catalog-row" data-poem-code="001">
+                                <td class="catalog-code">001</td>
+                                <td>
+                                    <div class="catalog-title-zh">念聖母七苦</div>
+                                </td>
+                                <td><span class="catalog-tag">七言古律（平起首句入韻）</span></td>
+                                <td>讚美聖母在苦難中持守信德。</td>
+                                <td><span class="catalog-tag">四〈福音〉</span></td>
+                                <td><span class="catalog-tag">桀紂</span></td>
+                                <td><span class="catalog-keywords">聖母、聖母七苦、信德、苦難、西默盎、黑落德、苦路、十架、復活、頂真、新景律首作</span></td>
+                            </tr>
+
+                            <!-- 第 2 列：編號 002 -->
+                            <tr class="catalog-row" data-poem-code="002">
+                                <td class="catalog-code">002</td>
+                                <td>
+                                    <div class="catalog-title-zh">三退魔誘</div>
+                                </td>
+                                <td><span class="catalog-tag">七言粵律</span></td>
+                                <td>從基督三退魔誘的事蹟中思考「道成肉身」的意義。</td>
+                                <td><span class="catalog-tag">〈瑪〉、〈路〉</span></td>
+                                <td><span class="catalog-tag">《莊子》</span></td>
+                                <td><span class="catalog-keywords">耶穌、試探、道成肉身、曠野、莊子、魔鬼、聖死、莊子</span></td>
+                            </tr>
+
+                            <!-- 第 3 列：編號 004（前席——先知諫王） -->
+                            <tr class="catalog-row" data-poem-code="004">
+                                <td class="catalog-code">004</td>
+                                <td>
+                                    <div class="catalog-title-zh">前席——先知諫王</div>
+                                </td>
+                                <td><span class="catalog-tag">七言粵語絕句（平起首句入韻）</span></td>
+                                <td>藉納堂先知以小母羊比喻勸諫達味王之事蹟，省思帝王罪己與上主公義。</td>
+                                <td><span class="catalog-tag">〈撒下〉12章</span></td>
+                                <td><span class="catalog-tag">罪己文化、李商隱《賈生》、唐太宗三鏡、佛教「真如」</span></td>
+                                <td><span class="catalog-keywords">納堂先知、達味王、小母羊、罪己、前席、賈生、唐太宗、真如、粵語絕句</span></td>
+                            </tr>
+
+                            <!-- 第 4 列：編號 005（贊驢） -->
+                            <tr class="catalog-row" data-poem-code="005">
+                                <td class="catalog-code">005</td>
+                                <td>
+                                    <div class="catalog-title-zh">贊驢</div>
+                                </td>
+                                <td><span class="catalog-tag">七言粵律（仄起首句入韻）</span></td>
+                                <td>藉驢的視角串連巴郎、撒慕爾、撒烏耳與基督榮進聖城之救恩脈絡，並確立人名典故化之作法。</td>
+                                <td><span class="catalog-tag">〈戶〉22、〈撒上〉9–11、四〈福音〉、〈匝〉9:9</span></td>
+                                <td><span class="catalog-tag">人名典故化（標石老、殺牛君）</span></td>
+                                <td><span class="catalog-keywords">贊驢、巴郎、撒慕爾、撒烏耳、耶穌榮進耶路撒冷、標石老、殺牛君、真王、粵律</span></td>
+                            </tr>
+
+                            <!-- 第 5 列：編號 006（貧弦） -->
+                            <tr class="catalog-row" data-poem-code="006">
+                                <td class="catalog-code">006</td>
+                                <td>
+                                    <div class="catalog-title-zh">貧弦</div>
+                                </td>
+                                <td><span class="catalog-tag">七言律詩（平起首句不入韻）</span></td>
+                                <td>以後現代主義視角並置達味王與黃家駒之音樂與生命，並融匯三國諸葛亮、周瑜與小喬典故，思索藝術與不朽。</td>
+                                <td><span class="catalog-tag">〈撒上〉16–17、〈聖詠〉</span></td>
+                                <td><span class="catalog-tag">黃家駒《歲月無聲》、杜甫《蜀相》、諸葛亮、周瑜與小喬、杜牧《赤壁》</span></td>
+                                <td><span class="catalog-keywords">貧弦、達味、黃家駒、歲月無聲、哥肋雅、諸葛亮、周瑜、小喬、杜牧赤壁、聖詠、後現代</span></td>
+                            </tr>
+
+                            <!-- 第 6 列：編號 007（每代人） -->
+                            <tr class="catalog-row" data-poem-code="007">
+                                <td class="catalog-code">007</td>
+                                <td>
+                                    <div class="catalog-title-zh">每代人</div>
+                                </td>
+                                <td><span class="catalog-tag">五言絕句（平起首句不入韻）</span></td>
+                                <td>化用顧城《一代人》名句並對話〈若望一書〉愛與光明之訓誨，感懷「眾人皆盲、兄弟相殘」的時代創傷。</td>
+                                <td><span class="catalog-tag">〈若望一書〉2:9-11</span></td>
+                                <td><span class="catalog-tag">顧城《一代人》、文革歷史</span></td>
+                                <td><span class="catalog-keywords">每代人、顧城、一代人、若望一書、光明與愛、文革、五言絕句</span></td>
+                            </tr>
+
+                            <!-- 第 7 列：編號 008（腹病嘲） -->
+                            <tr class="catalog-row" data-poem-code="008">
+                                <td class="catalog-code">008</td>
+                                <td>
+                                    <div class="catalog-title-zh">腹病嘲</div>
+                                </td>
+                                <td><span class="catalog-tag">五言律詩（平起首句入韻）</span></td>
+                                <td>以自嘲筆調寫自幼腸胃宿疾，並化用〈若望默示錄〉吞書異象，思索聖言與閱讀之苦甜。</td>
+                                <td><span class="catalog-tag">〈若望默示錄〉10:9-10</span></td>
+                                <td><span class="catalog-tag">《本草綱目》、華陀</span></td>
+                                <td><span class="catalog-keywords">腹病嘲、若望默示錄、吞書異象、天縑、本草綱目、華陀、五言律詩</span></td>
+                            </tr>
+
+                            <!-- 第 8 列：編號 009（叔能女子） -->
+                            <tr class="catalog-row" data-poem-code="009">
+                                <td class="catalog-code">009</td>
+                                <td>
+                                    <div class="catalog-title-zh">叔能女子</div>
+                                </td>
+                                <td><span class="catalog-tag">七言律詩（仄起首句入韻）</span></td>
+                                <td>並置〈列王紀上〉叔能女子阿彼沙格與漢代和親的王昭君之命運，反思宮廷權力與〈雅歌〉女性聲音。</td>
+                                <td><span class="catalog-tag">〈列王紀上〉1–2、〈雅歌〉</span></td>
+                                <td><span class="catalog-tag">王昭君（明妃）、《漢書．匈奴傳》、青冢</span></td>
+                                <td><span class="catalog-keywords">叔能女子、阿彼沙格、王昭君、達味、撒羅滿、阿多尼雅、雅歌、叔拉米特、和親、七言律詩</span></td>
+                            </tr>
+
+                            <!-- 第 9 列：編號 010（葬詩） -->
+                            <tr class="catalog-row" data-poem-code="010">
+                                <td class="catalog-code">010</td>
+                                <td>
+                                    <div class="catalog-title-zh">葬詩</div>
+                                </td>
+                                <td><span class="catalog-tag">七言律詩（仄起首句入韻）</span></td>
+                                <td>受〈格林多前書〉第15章復活奧蹟啟發，以種籽埋土成仁喻血肉之軀朽壞與屬靈形體復活之榮耀。</td>
+                                <td><span class="catalog-tag">〈格林多前書〉15:35-44</span></td>
+                                <td><span class="catalog-tag">&nbsp;</span></td>
+                                <td><span class="catalog-keywords">葬詩、格林多前書、復活、種籽、塵泥屬神、三仄尾、三平尾、七言律詩</span></td>
+                            </tr>
+
+                            <!-- 第 10 列：編號 011 -->
+                            <tr class="catalog-row" data-poem-code="011">
+                                <td class="catalog-code">011</td>
+                                <td>
+                                    <div class="catalog-title-zh">塔瑪爾之詩（其一）：悼亡兄</div>
+                                    <div class="catalog-title-en">Poems of Tamar, Part I: Mourning My Deceased Brother</div>
+                                </td>
+                                <td><span class="catalog-tag">七言絕句</span></td>
+                                <td>塔瑪爾在被強姦後在宮廷中孤獨地渡過。她如何面對哥哥淫辱父王的妃嬪？哥哥死後，她會有什麼感受？</td>
+                                <td>〈撒下〉</td>
+                                <td>&nbsp;</td>
+                                <td><span class="catalog-keywords">塔瑪爾、阿默農、阿貝沙隆、達味、妃嬪、性侵</span></td>
+                            </tr>
+
+                            <!-- 第 11 列：編號 012（塔瑪爾之詩（其二）：椰棗樹） -->
+                            <tr class="catalog-row" data-poem-code="012">
+                                <td class="catalog-code">012</td>
+                                <td>
+                                    <div class="catalog-title-zh">塔瑪爾之詩（其二）：椰棗樹</div>
+                                    <div class="catalog-title-en">Poems of Tamar, Part II: The Date Palm Tree</div>
+                                </td>
+                                <td><span class="catalog-tag">五言律詩（仄起首句不入韻式）</span></td>
+                                <td>描寫被強暴後孤居宮廷的塔瑪爾與兄長阿貝沙隆之女（小）塔瑪爾同賞椰棗樹，藉〈雅歌〉與〈聖詠〉意象深植信仰根基。</td>
+                                <td><span class="catalog-tag">〈撒下〉13–14、〈雅歌〉7:8、〈聖詠〉92:13-14</span></td>
+                                <td><span class="catalog-tag">&nbsp;</span></td>
+                                <td><span class="catalog-keywords">塔瑪爾、小塔瑪爾、椰棗樹、雅歌、聖詠、達味、五言律詩</span></td>
+                            </tr>
+
+                            <!-- 第 12 列：編號 013（呱呱） -->
+                            <tr class="catalog-row" data-poem-code="013">
+                                <td class="catalog-code">013</td>
+                                <td>
+                                    <div class="catalog-title-zh">呱呱</div>
+                                </td>
+                                <td><span class="catalog-tag">五言絕句（平起首句不入韻）</span></td>
+                                <td>重讀納堂先知揭示達味王罪行之記載，從出生即夭折之嬰孩切入，叩問受苦與神義論之深意。</td>
+                                <td><span class="catalog-tag">〈撒慕爾紀下〉11–12章</span></td>
+                                <td><span class="catalog-tag">&nbsp;</span></td>
+                                <td><span class="catalog-keywords">呱呱、達味、巴特舍巴、納堂先知、神義論、無辜受苦、五言絕句</span></td>
+                            </tr>
+
+                            <!-- 第 13 列：編號 014（塔瑪爾之詩（其三）：後木） -->
+                            <tr class="catalog-row" data-poem-code="014">
+                                <td class="catalog-code">014</td>
+                                <td>
+                                    <div class="catalog-title-zh">塔瑪爾之詩（其三）：後木</div>
+                                    <div class="catalog-title-en">Poems of Tamar, Part III: The After-Wood</div>
+                                </td>
+                                <td><span class="catalog-tag">七言律詩（仄起首句入韻式）</span></td>
+                                <td>追尋阿貝沙隆之女小塔瑪爾與其女瑪阿加之血脈，發現其隱藏於耶穌基督族譜之中，在神義論叩問裡見證基督承載一切。</td>
+                                <td><span class="catalog-tag">〈撒下〉14、18、〈王上〉15:2、〈編下〉11:20、13:2、〈瑪〉1</span></td>
+                                <td><span class="catalog-tag">&nbsp;</span></td>
+                                <td><span class="catalog-keywords">塔瑪爾、後木、小塔瑪爾、瑪阿加、勒哈貝罕、阿撒王、耶穌族譜、神義論、七言律詩</span></td>
+                            </tr>
+
+                            <!-- 第 14 列：編號 017（道自牙牙） -->
+                            <tr class="catalog-row" data-poem-code="017">
+                                <td class="catalog-code">017</td>
+                                <td>
+                                    <div class="catalog-title-zh">道自牙牙</div>
+                                </td>
+                                <td><span class="catalog-tag">七言絕句、藏頭詩（仄起首句入韻）</span></td>
+                                <td>以「道成肉身」四字藏頭，對話老子《道德經》與〈出谷紀〉自有者之名，默想聖言降孕人間、牙牙學語之奧蹟。</td>
+                                <td><span class="catalog-tag">〈出〉3、〈創〉3:19</span></td>
+                                <td><span class="catalog-tag">老子《道德經》第一章</span></td>
+                                <td><span class="catalog-keywords">道自牙牙、道成肉身、藏頭詩、道德經、道可道、自有者、氤氳、七言絕句</span></td>
+                            </tr>
+
+                            <!-- 第 15 列：編號 019（狗族．其一） -->
+                            <tr class="catalog-row" data-poem-code="019">
+                                <td class="catalog-code">019</td>
+                                <td>
+                                    <div class="catalog-title-zh">狗族．其一</div>
+                                </td>
+                                <td><span class="catalog-tag">七言絕句（平起首句入韻）</span></td>
+                                <td>貫通〈列王紀下〉漆冬王后伊則貝耳與〈瑪竇福音〉漆冬婦人之經文呼應，從舊約鄙狗到新約「小狗」省思救恩與時代變遷。</td>
+                                <td><span class="catalog-tag">〈列王紀下〉9:30-37、〈瑪竇福音〉15:21-28</span></td>
+                                <td><span class="catalog-tag">古希臘羅馬寵物文化、當代社會省思</span></td>
+                                <td><span class="catalog-keywords">狗族、伊則貝耳、漆冬婦人、阿哈布、耶胡、小狗、信德、七言絕句</span></td>
+                            </tr>
+
+                            <!-- 第 16 列：編號 023（七色路雙律） -->
+                            <tr class="catalog-row" data-poem-code="023">
+                                <td class="catalog-code">023</td>
+                                <td>
+                                    <div class="catalog-title-zh">七色路雙律</div>
+                                    <div class="catalog-title-en">The Seven-Colored Path: A Double Regulated Verse</div>
+                                </td>
+                                <td><span class="catalog-tag">七言律詩（上下片各一、仄起首句不入韻）</span></td>
+                                <td>以紅、橙、黃、青、藍、靛、紫七色與諾厄彩虹許諾，紀念上世紀八十年代雨夜遇害的十七歲虔誠少女教友，在罪惡與死亡前見證信仰。</td>
+                                <td><span class="catalog-tag">〈創世紀〉8:11、9:12-17</span></td>
+                                <td><span class="catalog-tag">希臘神話阿提米斯（Artemis）、香港集體記憶</span></td>
+                                <td><span class="catalog-keywords">七色路雙律、彩虹、諾厄方舟、創世紀、見證、阿提米斯、上下片雙律、七言律詩</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 2. 新景律宣言與總序（在 Dreamweaver 設計檢視中可直接編輯段落） -->
+            <article id="tab-panel-preface" class="prose-article-box is-hidden">
+                <h2 class="prose-article-title">《承唐律韻．鑄大公魂》：新景律宣言與總序</h2>
+                <div class="prose-article-body">此處可填寫《新景律》之創作緣起、聲律主張與詩作總序。
+
+唐代景教入華，曾借漢語辭章傳揚福音；今承唐代近體詩之格律聲韻，融匯基督教大公信仰與跨文化典故，期使古典詩律成為承載神學默想與靈性生命的器皿。</div>
+            </article>
+
+            <!-- 3. 作者簡介 -->
+            <article id="tab-panel-authorBio" class="prose-article-box is-hidden">
+                <h2 class="prose-article-title">作者簡介</h2>
+                <div class="prose-article-body">此處可填寫作者簡介、學思背景與創作志趣。</div>
+            </article>
+
+            <!-- 4. 附錄 -->
+            <article id="tab-panel-appendix" class="prose-article-box is-hidden">
+                <h2 class="prose-article-title">附錄：新景律格律與圖例說明</h2>
+                <div class="prose-article-body">此處可放置近體詩格律簡介、平水韻／粵韻說明、或視覺圖例之詳細解說。</div>
+            </article>
+        </div>
+    </section>
+
+    <!-- 單首詩內頁閱讀區（切換至單首詩時顯示） -->
+    <main id="book-container" class="book-container is-hidden" aria-live="polite">
+        <!-- 內容由下方腳本渲染 -->
+    </main>
+
+    <!-- 底部極簡翻頁列 -->
+    <footer class="nav-footer">
+        <div class="nav-group">
+            <button id="btn-next" class="nav-btn" title="向左翻閱下一首（鍵盤左鍵 ←）">← 下一首</button>
+        </div>
+
+        <div class="nav-group">
+            <button id="btn-toc" class="nav-btn">目次</button>
+            <span id="page-indicator" class="page-indicator"></span>
+        </div>
+
+        <div class="nav-group">
+            <button id="btn-prev" class="nav-btn" title="向右翻回上一首（鍵盤右鍵 →）">上一首 →</button>
+        </div>
+    </footer>
+
+    <script>
+        /**
+         * ==========================================================================
+         * 【近體詩集資料庫 — 日後新增詩作指南】
+         * 
+         * 每次寫好新作，只需複製下方「空白標準範本」，貼到 poems: [ ... ] 陣列的最後面
+         * （記得前一個物件的大括號 } 後面要加上英文逗號 , ），系統即會自動生成：
+         *   1. 左側目錄項目 & 頂端搜尋索引
+         *   2. 詩作內頁版面 & [1][2] 懸停註釋彈窗
+         *   3. 底部「下一首／上一首」翻頁順序
+         * ==========================================================================
+         */
+        const ANTHOLOGY_DATA = {
+            bookTitle: "新景律：基督教信仰仿唐近體詩集",
+            bookTitleEn: "Luminous Rhythm of Neo-Jing",
+            sidebarTitle: "新景律",
+            authorNote: "基督教信仰仿唐近體詩集",
+            mandorlaImageUrl: "logo_mandorla-01.jpg",
+            mandorlaMotto: "《承唐律韻．鑄大公魂》：新景律宣言",
+            defaultLegendImage: "圖例_2-01.png",
+
+            // 外圍篇章（可直接在此填寫或修改「詩作總序／宣言」、「作者簡介」、「附錄」內容）
+            frontAndBackMatter: {
+                preface: {
+                    title: "《承唐律韻．鑄大公魂》：新景律宣言與總序",
+                    content: "此處可填寫《新景律》之創作緣起、聲律主張與詩作總序（分段請以空行隔開）。\n\n唐代景教入華，曾借漢語辭章傳揚福音；今承唐代近體詩之格律聲韻，融匯基督教大公信仰與跨文化典故，期使古典詩律成為承載神學默想與靈性生命的器皿。"
+                },
+                authorBio: {
+                    title: "作者簡介",
+                    content: "此處可填寫作者簡介、學思背景與創作志趣。"
+                },
+                appendix: {
+                    title: "附錄：新景律格律與圖例說明",
+                    content: "此處可放置近體詩格律簡介、平水韻／粵韻說明、或視覺圖例之詳細解說。"
+                }
+            },
+
+            poems: [
+                // ---------------- 【第 1 首（編號 001：念聖母七苦）】 ----------------
+                {
+                    code: "001",
+                    num: "001",
+                    title: "念聖母七苦",
+                    prosodyImageUrl: "images/念聖母七苦-01.png",
+                    poemLines: [
+                        "如鋒讖語戳心房[1]，桀紂屠嬰宿夜亡[2]。",
+                        "明殿憂兒三日淚[3]，黯途痛子萬鞭瘡[4]。",
+                        "凝觀十架生息絕[5]，慟懷聖屍沒藥芳[6]，",
+                        "墓穴封門堆棄石[7]，石間信有主恩光！"
+                    ],
+                    notes: {
+                        "1": "* 第一苦：西默盎的預言，見〈路加福音：2:34-35〉；\n** 讖語：預言。",
+                        "2": "* 第二苦：聖家逃難往埃及，見〈瑪竇福音：2:13-14〉；\n** 桀紂：中國上古時代的暴君，借指黑落德王；\n*** 宿：粵音秀，星；\n**** 亡：流亡。",
+                        "3": "* 第三苦：與耶穌在耶路撒冷失散三日，見〈路加福音：2:43-45, 48-50〉；\n** 明殿：聖殿。",
+                        "4": "* 第四苦：聖母在苦路中遇到了耶穌，見〈路加福音：23:27〉；\n** 黯途：苦路。",
+                        "5": "第五苦：聖母站在耶穌十字架旁，見〈若望福音：19:25-30〉。",
+                        "6": "* 第六苦：聖母懷抱耶穌屍體，見〈若望福音：19:40〉。\n** 在筆者覆檢此句時，發現此句的平仄為「仄平仄平仄仄平」，但格律要求應為「仄仄平平仄仄平」，犯了格律的技術錯誤，惟經反覆思量後，「慟懷聖屍」仍是最神聖和優美的表達，故決定捨棄格律的完美，維持原句，也以此紀念第一首「新景律」作品的青澀。",
+                        "7": "* 第七苦：耶穌聖屍被埋葬，見〈瑪爾谷福音：15:46〉；\n** 棄石：見〈瑪竇福音：21:42〉。"
+                    },
+                    meta: {
+                        form: "七言古律（平起首句入韻）",
+                        rhyme: "平水韻．七陽",
+                        date: "二零二五年十二月十六日"
+                    },
+                    summary: "讚美聖母在苦難中持守信德。",
+                    bible: "四〈福音〉",
+                    crossCulture: "桀紂",
+                    keywords: ["聖母", "七苦", "信德", "苦難", "新景律首作"],
+                    authorStatement: "此乃筆者第一首以基督教題材創作的仿唐格律詩（新景律）。初時會發現宗教術語往往未能對應平仄格律，需要以漢化詞彙來表達，如頷聯裡的「黯途」，意為「苦路」，但「路」為仄聲，不合律，只能改成「途」。而「聖殿」對「苦途」在音韻與對仗上未盡工整，遂以意創造，換成「明殿」與「黯途」。",
+                    moodImageUrl: "",
+                    english: null,
+                    legendImageUrl: "圖例_2-01.png"
+                },
+
+                // ---------------- 【第 2 首（舊版編號 002 示例）】 ----------------
+                {
+                    code: "002",
+                    num: "002",
+                    title: "三退魔誘",
+                    prosodyImageUrl: "",
+                    poemLines: [
+                        "（此處請填入《三退魔誘》之詩句正文）"
+                    ],
+                    notes: {},
+                    meta: {
+                        form: "七言粵律",
+                        rhyme: "待補",
+                        date: "二零二六年"
+                    },
+                    summary: "從基督三退魔誘的事蹟中思考「道成肉身」的意義。",
+                    bible: "〈瑪〉、〈路〉",
+                    crossCulture: "《莊子》",
+                    keywords: ["試探", "道成肉身", "曠野", "莊子"],
+                    authorStatement: "從基督三退魔誘的事蹟中思考「道成肉身」的意義。",
+                    moodImageUrl: "",
+                    english: null,
+                    legendImageUrl: "圖例_2-01.png"
+                },
+
+                // ---------------- 【第 3 首（編號 004：前席——先知諫王）】 ----------------
+                {
+                    code: "004",
+                    num: "004",
+                    title: "前席——先知諫王",
+                    prosodyImageUrl: "images/前席——先知諫王-01.png",
+                    poemLines: [
+                        "寒棚暖草臥明珠[1]，卻陷朱門烹血廚[2]！",
+                        "義怒忘形忘罪己[3]，虛從前席鑒真如[4]。"
+                    ],
+                    notes: {
+                        "1": "* 明珠：指貧牧人的小母羊，中文裡常用「掌上明珠」表示愛女的意思，也呼應〈撒下：12:3〉裡「待牠如同自己的女兒一樣」。",
+                        "2": "* 朱門：泛指富貴人家。",
+                        "3": "* 罪己：中國古代的帝王在重大的天災人禍後，公開向臣民承認過失。",
+                        "4": "* 前席：移前座位，靠近而坐的意思，典出唐朝李商隱詩作《賈生》，詩曰：\n\n宣室求賢訪逐臣，賈生才調更無倫。\n可憐夜半虛前席，不問蒼生問鬼神。\n\n詩中講述漢文帝深夜拜訪名士賈誼，與賈誼促膝詳談，可是皇帝關心的並非安民治國之道，而是鬼神迷信之說。\n\n** 鑒：照鏡的意思。靈感來自唐太宗名言：「以銅為鏡，可以正衣冠；以古為鏡，可以知興替；以人為鏡，可以明得失。」，見《舊唐書．魏徵列傳》。\n\n*** 真如：佛教術語，指事物真實的本質。在詩中可解作達味王自己本真的良心，又可解作真神（天主）的正義。"
+                    },
+                    meta: {
+                        form: "七言粵語絕句（平起首句入韻）",
+                        rhyme: "現代粵語．Yu",
+                        date: "二零二六年三月十八日"
+                    },
+                    summary: "藉納堂先知以小母羊比喻勸諫達味王之事蹟，省思帝王罪己與上主公義。",
+                    bible: "〈撒下〉12章",
+                    crossCulture: "罪己文化、李商隱《賈生》、唐太宗三鏡、佛教「真如」",
+                    keywords: ["納堂先知", "達味王", "小母羊", "罪己", "前席", "賈生", "唐太宗", "真如", "粵語絕句"],
+                    authorStatement: "筆者領洗時為自己起的聖名，就是 Nathan ，納堂先知，因為在慕道時聽納堂諫達味王的故事，深受感動。寫過聖母媽媽、寫過聖子耶穌、也寫過聖父創世，第四首作品我選擇了自己的主保聖人為主題。\n\n雖然是一首絕句，但花的工夫一點都不簡單，特別是最後一句，經過多番斟酌方能定案。首兩句起了「珠」和「廚」的韻（yu），但此韻的平聲調可選的字數卻不多，翻箱倒櫃之後，最終找到「真如」這個佛教的術語。這個嘗試證明了：以《聖經》內容入近體格律詩，為着格律的完整，無可避免需要借用東方宗教的術語和概念。\n\n想好了末句的尾三字，但要用頭四字表達達味王聽從先知勸諫的意思，並須以「平平仄仄」的韻律寫出來，卻一點都不容易。原本想寫「虛從太卜」——「太卜」為古代替帝王占卜的官員——，卻又覺得太卜根本不能與先知的地位相比，這是對先知的貶抑。最後，筆者不再執着於名稱的斟酌，改變了思考的方向：既然全詩都刻意將達味王和中國古代的帝王作比較（罪己文化、唐太宗虛心納諫的佳話），那就再推前一步，加強這一個比較的描寫，同時也想到了李商隱《賈生》一詩中漢文帝深夜拜訪賈誼、前席問道的場景，覺得與先知納堂和達味王談話的意象有點相似，但結果和意義卻非常不同，並置在詩上別有深意，便使用了「前席」這兩個字入詩。",
+                    moodImageUrl: "",
+                    english: null,
+                    legendImageUrl: "圖例_2-01.png"
+                },
+
+                // ---------------- 【第 4 首（編號 005：贊驢）】 ----------------
+                {
+                    code: "005",
+                    num: "005",
+                    title: "贊驢",
+                    prosodyImageUrl: "images/贊驢-01.png",
+                    poemLines: [
+                        "俗見言卿遜表親[1]，緩行笨相欠英魂。",
+                        "堅蹄礙主窮邪路[2]，大耳聞天會聖恩[3]。",
+                        "尋牝途逢標石老[4]，傅油命立殺牛君[5]。",
+                        "真王乘汝神城入[6]，我願卿陪越世塵！"
+                    ],
+                    notes: {
+                        "1": "* 卿：代名詞，「你」的意思，帶有親密感。\n** 表親：指馬，馬在生物學上與驢為同科近親。",
+                        "2": "* 見〈戶籍紀：22〉；\n** 窮：完成的意思。",
+                        "3": "大耳：原文本為驢看見天主的使者（22:23），惟這裡轉換成驢的聽覺（大耳），因筆者在文學的角度上，驢的大耳更配合首聯「笨相」的視覺形象。",
+                        "4": "* 牝：粵音貧憤切，雌獸的意思，這裡指撒烏耳替父親尋找母驢，見〈撒慕爾紀上：9:3-4〉\n** 標石老：即先知撒慕爾，他曾在以色列人與培肋舍特人交戰後，豎立了一塊石命名為厄本厄則爾的石，意為「直到這時上主救助了我們」，見〈撒慕爾紀上：7:12〉。",
+                        "5": "殺牛君：即撒烏耳，他得悉雅貝士人想向阿孟人投降後，便宰殺了兩頭牛，並說：「凡不隨從撒烏耳和撒慕爾出征的，也必這樣對待他的牛！」，見〈撒慕爾紀：11:1-7〉",
+                        "6": "* 真王：即耶穌基督；\n** 汝：「你」的意思；\n*** 神城入：「入神城」的倒裝，指進入耶路撒冷。見〈瑪竇福音：21:1-7〉、〈瑪爾谷福音：11:1-7〉、〈路加福音：19:29-35〉及〈若望福音：12:14-15〉，另見〈匝加利亞書：9:9〉"
+                    },
+                    meta: {
+                        form: "七言粵律（仄起首句入韻）",
+                        rhyme: "現代粵語．en",
+                        date: "二零二六年三月二十日"
+                    },
+                    summary: "藉驢的視角串連巴郎、撒慕爾、撒烏耳與基督榮進聖城之救恩脈絡，並確立人名典故化之作法。",
+                    bible: "〈戶〉22、〈撒上〉9–11、四〈福音〉、〈匝〉9:9",
+                    crossCulture: "人名典故化（標石老、殺牛君）",
+                    keywords: ["贊驢", "巴郎", "撒慕爾", "撒烏耳", "耶穌榮進耶路撒冷", "標石老", "殺牛君", "真王", "粵律"],
+                    authorStatement: "在創作了四首題材較為沉重/宏大的作品後，第五首作品想用較輕鬆的筆觸，卻在創作上和靈修上均帶來驚喜。\n\n漢詩中常會出現沒有主語的情況，因此前幾首作品都沒有特別需要處理人名的問題。但若然以中譯人名入詩，難以嵌入格律之餘，亦失去漢詩的一致性。此詩確立了人名「典故化」的創作路徑，以人物曾做過的事，或其象徵意義去命名人物，因此用了「標石老」指撒慕爾、「殺牛君」指撒烏耳、「真王」指耶穌基督。這種典故化的人物命名，更在近體詩的對仗中呈現了深刻的人物關連性。同為團結以色列人，撒慕爾和撒烏耳分別用了不同的方法，其立心和意義亦各有不同。筆者初次閱讀〈撒上〉時，並未有留意此點，卻因詩作而對《聖經》內容有更深刻的體會。\n\n另一個從詩作結構中領悟的體會，是它透過驢的記述，呈現了一個比較先知和君王的時間線：由巴郎（先知）到撒慕爾（先知）到撒烏耳（君王）到耶穌基督（先知+君王），透過驢串連出一個縱向的脈絡。",
+                    moodImageUrl: "images/mandorla/贊驢_icon.png",
+                    moodCaption: "",
+                    english: null,
+                    legendImageUrl: "圖例_2-01.png"
+                },
+
+                // ---------------- 【第 5 首（編號 006：貧弦）】 ----------------
+                {
+                    code: "006",
+                    num: "006",
+                    title: "貧弦",
+                    prosodyImageUrl: "images/貧弦-01.png",
+                    poemLines: [
+                        "弦琴跨世傳貧子[1]，義抗獅熊一石枚[2]。",
+                        "有憾瀛桑遺熱志[3]，無聲歲月釀陳醅[4]。",
+                        "人悲諸葛明燈滅[5]，我羨小喬錯韻迴[6]！",
+                        "折戟沉沙終洗鐵[7]，何如聖詠樂恢恢[8]？"
+                    ],
+                    notes: {
+                        "1": "* 達味擅長彈琴，更曾為撒烏耳彈琴驅魔。見〈撒慕爾紀上：16:14-23〉。\n\n** 黃家駒（1962-1993）生於香港深水埗的一個基層家庭。",
+                        "2": "達味向撒烏耳自薦去挑戰巨人哥肋雅時，曾以在牧羊時與獅子和狗熊對抗，證明自己的勇猛。把獅熊解為巨人哥肋雅也無不可。見〈撒慕爾紀上：17:34-51〉。",
+                        "3": "瀛桑：東瀛和扶桑，日本的代稱。黃家駒於1993年6月意外死於日本。",
+                        "4": "* 無聲歲月：可解作《歲月無聲》的倒裝，為黃家駒於1989年創作的歌曲。\n\n** 陳醅：陳年而未過濾的酒；醅，粵音配恢切。",
+                        "5": "* 諸葛：三國時代蜀漢丞相諸葛亮（公元181-234），筆者曾以杜甫《蜀相》一詩中的「出師未捷身先死，長使英雄淚滿襟」來紀念黃家駒；\n\n** 明燈滅：諸葛亮第五次北伐魏國時（公元234年），病死於前線，在小說《三國演義》中，他曾在臨死前施法續命，但續命燈遭部將魏延不慎踢熄；",
+                        "6": "* 小喬：三國時代吳國將領周瑜之妻。周瑜精於音律，能聽出奏曲者的錯誤，《三國志》中有「曲有誤，周郎顧」之說，而唐李端《聽箏》一詩中有一句「欲得周郎顧，時時誤拂弦」，寫妻子刻意把曲彈錯來逗弄丈夫。\n\n** 此句後來發現犯了孤平之誤，但因其關於「錯韻」，故刻意保留。",
+                        "7": "* 典出唐杜牧《赤壁》一詩，詩曰：\n\n「折戟沉沙鐵未消，自將磨洗認前朝。\n東風不與周郎便，銅雀春深鎖二喬。」\n\n大意是詩人在河床上找到了赤壁之戰時的武器，感慨若然當年東風不吹，曹操就會消滅東吳，擄走美人大小二喬。",
+                        "8": "恢恢：寬大、廣闊的意思。"
+                    },
+                    meta: {
+                        form: "七言律詩（平起首句不入韻）",
+                        rhyme: "平水韻．十灰",
+                        date: "二零二六年四月十日"
+                    },
+                    summary: "以後現代主義視角並置達味王與黃家駒之音樂與生命，並融匯三國諸葛亮、周瑜與小喬典故，思索藝術與不朽。",
+                    bible: "〈撒上〉16–17、〈聖詠〉",
+                    crossCulture: "黃家駒《歲月無聲》、杜甫《蜀相》、諸葛亮、周瑜與小喬、杜牧《赤壁》",
+                    keywords: ["貧弦", "達味", "黃家駒", "歲月無聲", "哥肋雅", "諸葛亮", "周瑜", "小喬", "杜牧赤壁", "聖詠", "後現代"],
+                    authorStatement: "這是一次以後現代主義風格入近體格律詩的大膽嘗試。筆者某日忽發奇想，如果達味王看到三千年後的東方，有個熱愛音樂、立志以音樂歌唱真理，並且敢於與時代對抗的年輕人黃家駒，會否想起年少時的自己？\n\n當達味王反省自己晚年的罪孽與天讉，再看到三千年後黃家駒的壯志未酬，同時想起中國歷史上「出師未捷身先死」的蜀相，還有同時代英年早逝的風流名將周瑜和他的愛妻小喬，會有什麼感想？\n\n「折戟沉沙終洗鐵，何如聖詠樂恢恢？」前人悼三國群雄，總有一種「浪花淘盡英雄」、「是非成敗轉頭空」的道家情操。筆者固然認同政治軍事的功業終究被時代洗擦，然而不同於道家的淡泊，我更傾向西方的生命哲學，在荒謬的世界中，把有限的生命，化成藝術，通往不朽！",
+                    moodImageUrl: "",
+                    moodCaption: "",
+                    english: null,
+                    legendImageUrl: "圖例_2-01.png"
+                },
+
+                // ---------------- 【第 6 首（編號 007：每代人）】 ----------------
+                {
+                    code: "007",
+                    num: "007",
+                    title: "每代人",
+                    prosodyImageUrl: "images/每代人-01.png",
+                    poemLines: [
+                        "詩云睛自暗[1]，卻用眼尋明[1]。",
+                        "主曰光為愛，隨途履石平[2]。"
+                    ],
+                    notes: {
+                        "1": "顧城詩《一代人》云：\n\n「黑夜給了我黑色的眼睛，我卻用它尋找光明。」",
+                        "2": "見〈若望一書：9 – 11〉"
+                    },
+                    meta: {
+                        form: "五言絕句（平起首句不入韻）",
+                        rhyme: "平水韻．八庚",
+                        date: "二零二六年五月二日"
+                    },
+                    summary: "化用顧城《一代人》名句並對話〈若望一書〉愛與光明之訓誨，感懷「眾人皆盲、兄弟相殘」的時代創傷。",
+                    bible: "〈若望一書〉2:9-11",
+                    crossCulture: "顧城《一代人》、文革歷史",
+                    keywords: ["每代人", "顧城", "一代人", "若望一書", "光明與愛", "文革", "五言絕句"],
+                    authorStatement: "看〈若望一書：2:9-11〉時，突然想起顧城寫於文革後寫的《一代人》，遂寫了此詩，以感懷那個「眾人皆盲、兄弟相殘」的文革年代。這首詩屬隨筆性質，用了十分鐘完成初稿。",
+                    moodImageUrl: "",
+                    moodCaption: "",
+                    english: null,
+                    legendImageUrl: "圖例_2-01.png"
+                },
+
+                // ---------------- 【第 7 首（編號 008：腹病嘲）】 ----------------
+                {
+                    code: "008",
+                    num: "008",
+                    title: "腹病嘲",
+                    prosodyImageUrl: "images/腹病嘲-01.png",
+                    poemLines: [
+                        "愁腸住毒蠊[1]，自幼痛懨懨[2]。",
+                        "本草靈丹缺[3]，華陀妙手嫌。",
+                        "查經明默示，噬典悟天縑[4]，",
+                        "聖慧肝脾苦，環身化蜜甜！"
+                    ],
+                    notes: {
+                        "1": "蠊：蜚蠊，蟑螂。",
+                        "2": "懨：粵音淹，病的樣子",
+                        "3": "本草：指《本草綱目》，明代李時珍編寫的中醫學經典。",
+                        "4": "* 噬：吞的意思。此句典出〈若望默示錄：10:9-10〉。\n\n** 縑：粵音兼，本意為一種絲織物，因古人會以縑為書，可借代為書；天縑：《聖經》。"
+                    },
+                    meta: {
+                        form: "五言律詩（平起首句入韻）",
+                        rhyme: "平水韻．十四鹽",
+                        date: "二零二六年五月十九日"
+                    },
+                    summary: "以自嘲筆調寫自幼腸胃宿疾，並化用〈若望默示錄〉吞書異象，思索聖言與閱讀之苦甜。",
+                    bible: "〈若望默示錄〉10:9-10",
+                    crossCulture: "《本草綱目》、華陀",
+                    keywords: ["腹病嘲", "若望默示錄", "吞書異象", "天縑", "本草綱目", "華陀", "五言律詩"],
+                    authorStatement: "靈修看〈默示錄〉到第十章吞書的異象時，忽發奇想：我由小到大腸胃都不好，是否我從小就看書太多？",
+                    moodImageUrl: "",
+                    moodCaption: "",
+                    english: null,
+                    legendImageUrl: "圖例_2-01.png"
+                },
+
+                // ---------------- 【第 8 首（編號 009：叔能女子）】 ----------------
+                {
+                    code: "009",
+                    num: "009",
+                    title: "叔能女子",
+                    prosodyImageUrl: "images/叔能女子-01.png",
+                    poemLines: [
+                        "命若明妃自楚荊[1]，叔能地沃艾芳盈[2]。",
+                        "聯親路冷黃沙烈[3]，侍帝床溫白玉貞[4]。",
+                        "雁下從風歸繼子[5]，臺前逆母殺元兄[6]，",
+                        "青墳或缺胡琴怨[7]，誰詠雅歌訴女情[8]？"
+                    ],
+                    notes: {
+                        "1": "* 明妃：王昭君的別稱。王昭君，原名王嬙，字昭君，本為漢元帝未寵宰之妃嬪，後被選為與匈奴和親的「宗室」。\n\n** 楚荊：今湖北省一帶的地方，為王昭君之故鄉。",
+                        "2": "* 關於叔能 (Shunem)這個地方，可參考 https://jewishvirtuallibrary.org/shunem\n\n** 艾：本意為一菊科植物，漢語中常用來比喻少女。",
+                        "3": "聯親：和親的意思。",
+                        "4": "達味晚年體弱發寒，臣僕替他在民間找來了美女阿彼沙格，為他暖床。然而達味並未正式寵幸過她。見〈列王紀上：1:1-4〉",
+                        "5": "* 雁：漢語中常用來借代書信。\n\n** 從風：遵從風俗的意思。歸繼子：歸，嫁的意思。史書記載王昭君在老單于（匈奴王）呼韓邪駕崩後曾請求返歸，時任的漢成帝敕令其遵從匈奴的習俗，嫁給繼子，即復株絫若鞮單于。見《漢書·卷九十四下·匈奴傳第六十四下》。",
+                        "6": "達味的第四子阿多尼雅曾向時任太后的巴特舍巴請求，讓撒羅滿王將阿彼沙格賜予他。巴特舍巴向撒羅滿王轉求，撒羅滿王拒絕，並把阿多尼雅殺掉。見〈列王紀上：2:13-25〉。",
+                        "7": "青墳：即青冢，相傳王昭君的墓長年青草長生，故曰青冢。在今內蒙古自治區呼和號特市。",
+                        "8": "* 女性神學學者，如台灣的林淑芬，認為〈雅歌〉是由女性所書寫的。亦有學者如Christopher W. Mitchell提出〈雅歌〉中的主角「叔拉米特」就是「叔能人阿彼沙格」。見 https://gospel.pct.org.tw/AssociatorMagazine.aspx?strTID=4&strISID=388&strMAGID=M2010071402289 及 https://drpdevries.com/2025/01/25/a-commentary/ ，瀏覽日期：2026年5月27日。\n\n** 另外，這句犯了孤平之誤，第三字在格律要求中必須為平聲，或以第五字作平聲拗救，惟「雅歌」屬聖經書卷，不能易名，第五字的「訴」亦難以有其他平聲字意境相當，故此以意破律。"
+                    },
+                    meta: {
+                        form: "七言律詩（仄起首句入韻）",
+                        rhyme: "平水韻．八庚",
+                        date: "二零二六年五月二十四日"
+                    },
+                    summary: "並置〈列王紀上〉叔能女子阿彼沙格與漢代和親的王昭君之命運，反思宮廷權力與〈雅歌〉女性聲音。",
+                    bible: "〈列王紀上〉1–2、〈雅歌〉",
+                    crossCulture: "王昭君（明妃）、《漢書．匈奴傳》、青冢",
+                    keywords: ["叔能女子", "阿彼沙格", "王昭君", "達味", "撒羅滿", "阿多尼雅", "雅歌", "叔拉米特", "和親", "七言律詩"],
+                    authorStatement: "在讀〈列王紀〉時，忽然想起了王昭君這個女子，她與阿彼沙格一樣，都因為政治目的而下嫁老皇帝，也在老皇帝死後與繼後的兒子別有關係。某些說法說阿彼沙格後來被撒羅滿王據為己有，甚至〈雅歌〉裡的女主角叔拉米特，可能就是阿彼沙格其人，不論這是真是假，一樣為這個女子的故事，添上了傳奇與哀愁。",
+                    moodImageUrl: "",
+                    moodCaption: "",
+                    english: null,
+                    legendImageUrl: "圖例_2-01.png"
+                },
+
+                // ---------------- 【第 9 首（編號 010：葬詩）】 ----------------
+                {
+                    code: "010",
+                    num: "010",
+                    title: "葬詩",
+                    prosodyImageUrl: "images/葬詩-01.png",
+                    poemLines: [
+                        "種籽何來散綠茵？深埋暗土復為仁[1]。",
+                        "游鰭振翼編繩手[2]，映月流星煥漢銀[3]。",
+                        "朽壞皮囊恥可辱，重生活體榮彌珍[4]，",
+                        "墳前願友叮嚀誦，我屬塵泥更屬神[5]！"
+                    ],
+                    notes: {
+                        "1": "* 見15:36；\n\n** 仁：果實中的種籽。",
+                        "2": "見15:39。",
+                        "3": "* 見15:40-41；\n\n** 煥：發光、照射；\n\n*** 漢：銀河；\n\n**** 銀：星體的光。",
+                        "4": "* 見15:42-43；\n\n** 彌：長久、更加的意思。\n\n*** 此聯的「恥可辱」和「榮彌珍」，刻意破律，用了「三仄尾」和「三平尾」。",
+                        "5": "見15:44"
+                    },
+                    meta: {
+                        form: "七言律詩（仄起首句入韻）",
+                        rhyme: "平水韻．十一真",
+                        date: "二零二六年六月六日"
+                    },
+                    summary: "受〈格林多前書〉第15章復活奧蹟啟發，以種籽埋土成仁喻血肉之軀朽壞與屬靈形體復活之榮耀。",
+                    bible: "〈格林多前書〉15:35-44",
+                    crossCulture: "",
+                    keywords: ["葬詩", "格林多前書", "復活", "種籽", "塵泥屬神", "三仄尾", "三平尾", "七言律詩"],
+                    authorStatement: "此詩受〈格前15:35-44〉的啟發寫出來，此段經文，我很想在我自己的葬禮被誦讀。",
+                    moodImageUrl: "",
+                    moodCaption: "",
+                    english: null,
+                    legendImageUrl: "圖例_2-01.png"
+                },
+
+                // ---------------- 【第 10 首（完整範本：編號 011 悼亡兄）】 ----------------
+                {
+                    code: "011",
+                    num: "011",
+                    title: "塔瑪爾之詩（其一）：悼亡兄",
+                    prosodyImageUrl: "images/悼亡兄-01.png",
+                    poemLines: [
+                        "殿闕無聞兄喚妹，",
+                        "淫聲哭號震王庭[1]。",
+                        "遙知髮斷王腸斷[2]，",
+                        "葉斷遺花禁苑零[3]。"
+                    ],
+                    notes: {
+                        "1": "此兩句描寫塔瑪爾聞道哥哥阿貝沙隆返回耶路撒冷，並耳聽哥哥淫辱父王的妃嬪。見〈撒慕爾紀下16:15-23〉。",
+                        "2": "髮斷：阿貝沙隆以俊美見稱，特別是其頭髮，但卻在戰事中頭髮被叢林裡的樹枝纏着，被約阿布擊殺，見〈撒慕爾紀下14:25-26〉；王腸斷：阿貝沙隆死後，達味傷心至極，見〈撒慕爾紀下19：1〉。",
+                        "3": "塔瑪爾在被阿默農強姦後，一直住在哥哥的府邸裡，憂悶不樂地渡日，見〈撒慕爾紀下13:20〉；禁苑：皇宮；零：凋落。"
+                    },
+                    meta: {
+                        form: "七言絕句（仄起首句不入韻式）",
+                        rhyme: "平水韻．九青",
+                        date: "二零二六年六月二十四日"
+                    },
+                    summary: "塔瑪爾在被強姦後在宮廷中孤獨地渡過。她如何面對哥哥淫辱父王的妃嬪？哥哥死後，她會有什麼感受？",
+                    bible: "〈撒下〉",
+                    crossCulture: "宮怨詩傳統",
+                    keywords: ["塔瑪爾", "阿默農", "阿貝沙隆", "達味", "妃嬪", "性侵"],
+                    authorStatement: "當我讀〈撒慕爾紀下〉時，想起阿貝沙隆的死，對妹妹塔瑪爾會有幾大的衝擊？而她這個性侵受害者，其實是否也是哥哥淫辱父王妃嬪的其中一個見證者？她會有什麼感想？\n\n阿貝沙隆的死，妹妹塔瑪爾又會有什麼感受？畢竟，哥哥阿貝沙隆是《聖經》裡唯一一個照顧和為她出頭的人。",
+                    moodImageUrl: "",
+                    moodCaption: "",
+                    english: {
+                        title: "Poems of Tamar, Part I: Mourning My Deceased Brother",
+                        rows: [
+                            {
+                                poetic: "No voice of yours, dear brother, calls my name through palace halls,",
+                                literal: "Within the palace halls, no more is heard the brother calling his sister,"
+                            },
+                            {
+                                poetic: "While cries of lust and weeping shock the royal courtyard walls.",
+                                literal: "While the sounds of lust and weeping shake the royal court."
+                            },
+                            {
+                                poetic: "From far I know your hair was caught, the King’s heart torn in twain,",
+                                literal: "From afar I know your hair was severed, and the King's heart was broken,"
+                            },
+                            {
+                                poetic: "The leaf is severed; this lost flower fades in the barren reign.",
+                                literal: "The leaf is cut down; the abandoned flower withers away in the forbidden gardens."
+                            }
+                        ],
+                        statementParagraphs: [
+                            "When reading 2 Samuel, I could not help but wonder: what kind of devastating impact did the death of Absalom have on his sister, Tamar? Furthermore, as a victim of sexual assault herself, was she also a firsthand witness to the moment her brother defiled their father’s concubines? What could possibly have been going through her mind?",
+                            "When Absalom died, what did his sister Tamar feel? After all, in the entire narrative of the Bible, her brother Absalom was the only person who ever truly cared for her and stood up on her behalf."
+                        ],
+                        credit: "***English version is translated by Google AI."
+                    },
+                    legendImageUrl: "圖例_2-01.png"
+                },
+
+                // ---------------- 【第 11 首（編號 012：塔瑪爾之詩（其二）：椰棗樹）】 ----------------
+                {
+                    code: "012",
+                    num: "012",
+                    title: "塔瑪爾之詩（其二）：椰棗樹",
+                    prosodyImageUrl: "images/椰棗樹-01.png",
+                    poemLines: [
+                        "禁苑殘衣渡[1]，偕從女賞棕[2]。",
+                        "莖同腰幹挺，果若乳房豐[3]。",
+                        "祖詠義人茂，詩言香柏蓬[4]。",
+                        "名由斯聖木，固柢植心衷[5]。"
+                    ],
+                    notes: {
+                        "1": "殘衣：塔瑪爾被阿默農強姦、驅逐後，撕破了自己的彩色長衣離開。見〈撒慕爾紀下13:19〉。",
+                        "2": "* 從女：姪女，指阿貝沙隆的女兒（小）塔瑪爾，見〈撒慕爾紀下14:27〉。\n** 棕：椰棗樹又名海棕。「塔瑪爾」在希伯來文中為「椰棗樹」，見 https://www.fao.org/4/y4360e/y4360e06.htm",
+                        "3": "* 典出〈雅歌7:8〉，原文本為「你的身材修長如同棕櫚樹，你的乳房猶如棕櫚樹上的兩串果實。」；\n** 莖：粵音京，主榦。",
+                        "4": "* 典出〈聖詠集92:13-14〉，原文為「正義的人像棕櫚茂盛，似黎巴嫩的香柏高聳。他們被栽植在上主的殿中，在我們天主的庭院裏繁榮。」；\n** 祖：祖父，即達味，達味為小塔瑪爾之祖父。",
+                        "5": "* 柢：粵音底，根。\n** 衷：內心。",
+                        "6": "Adapted from Song of Songs, 7:8, “Like a palm tree, you are stately and like its clusters are your breasts.”",
+                        "7": "Psalms, 92:12"
+                    },
+                    meta: {
+                        form: "五言律詩（仄起首句不入韻式）",
+                        rhyme: "平水韻．一東",
+                        date: "二零二六年六月二十四日"
+                    },
+                    summary: "描寫被強暴後孤居宮廷的塔瑪爾與兄長阿貝沙隆之女（小）塔瑪爾同賞椰棗樹，藉〈雅歌〉與〈聖詠〉意象深植信仰根基。",
+                    bible: "〈撒下〉13–14、〈雅歌〉7:8、〈聖詠〉92:13-14",
+                    crossCulture: "",
+                    keywords: ["塔瑪爾", "小塔瑪爾", "椰棗樹", "雅歌", "聖詠", "達味", "五言律詩"],
+                    authorStatement: "讀阿貝沙隆一系的故事時，讀到他有個女兒也叫塔瑪爾。筆者會問，究竟這個和姑姑同名的小女孩，在父親叛變死後，她和因被強暴而在宮庭裡孤獨地過活的姑姑，會怎樣渡生活。",
+                    moodImageUrl: "",
+                    moodCaption: "",
+                    english: {
+                        title: "Poems of Tamar, Part II: The Date Palm Tree",
+                        rows: [
+                            {
+                                lineNumHTML: "1",
+                                poetic: "Through palace walls in tattered robes I paced,<br>Then with my niece, the royal palms we faced.",
+                                literal: "Passing through the forbidden gardens in my tattered robes,<br>Together with my niece, I admire the palm trees."
+                            },
+                            {
+                                lineNumHTML: "2[6]",
+                                poetic: "Their trunks stand high and straight like slender waists,<br>Their fruit is rich and sweet, like milk to taste.",
+                                literal: "Their stems are upright, just like a straight torso,<br>Their fruits are abundant, like fertile breasts."
+                            },
+                            {
+                                lineNumHTML: "3[7]",
+                                poetic: "Her Grandfather sang of righteous trees that grow,<br>The Psalmist praised the cedar's fertile blow.",
+                                literal: "Her Grandfather sang of the flourishing of the righteous,<br>The Psalms spoke of the thriving of the cedars."
+                            },
+                            {
+                                lineNumHTML: "4",
+                                poetic: "Named for this holy wood, our lives shall start;<br>Deep may our roots be anchored in the heart.",
+                                literal: "Our name is derived from this sacred tree;<br>May its deep roots be firmly planted within our hearts."
+                            }
+                        ],
+                        statementParagraphs: [
+                            "While reading the narrative of Absalom's lineage, I noticed that he had a daughter who was also named Tamar. It made me wonder: after her father's rebellion and tragic death, how did this little girl—sharing the exact same name as her aunt—navigate life alongside her aunt, a sexual assault survivor who lived a solitary existence within the confines of the royal court?"
+                        ],
+                        credit: "***English version is translated by Google AI."
+                    },
+                    legendImageUrl: "圖例_2-01.png"
+                },
+
+                // ---------------- 【第 12 首（編號 013：呱呱）】 ----------------
+                {
+                    code: "013",
+                    num: "013",
+                    title: "呱呱",
+                    prosodyImageUrl: "images/呱呱-01.png",
+                    poemLines: [
+                        "胎承羊盜孽[1]，裸落哭呱呱[2]。",
+                        "未識神恩寵，先沉罪血污。"
+                    ],
+                    notes: {
+                        "1": "羊盜孽：指達味對巴特舍巴犯下的姦淫罪，先知納堂以富牧人盜取窮牧人的羊作比喻。見〈撒慕爾紀下〉11及12章。",
+                        "2": "呱呱：呱，粵音孤，嬰兒哭聲。"
+                    },
+                    meta: {
+                        form: "五言絕句（平起首句不入韻）",
+                        rhyme: "平水韻．七虞",
+                        date: "二零二六年六月二十五日"
+                    },
+                    summary: "重讀納堂先知揭示達味王罪行之記載，從出生即夭折之嬰孩切入，叩問受苦與神義論之深意。",
+                    bible: "〈撒慕爾紀下〉11–12章",
+                    crossCulture: "",
+                    keywords: ["呱呱", "達味", "巴特舍巴", "納堂先知", "神義論", "無辜受苦", "五言絕句"],
+                    authorStatement: "當我在重讀先知納堂揭示達味王罪行的故事時，深入地想，想起了一個神義論的問題：為什麼天主要以一個無辜的嬰兒來懲罰達味的罪？",
+                    moodImageUrl: "",
+                    moodCaption: "",
+                    english: null,
+                    legendImageUrl: "圖例_2-01.png"
+                },
+
+                // ---------------- 【第 13 首（編號 014：塔瑪爾之詩（其三）：後木）】 ----------------
+                {
+                    code: "014",
+                    num: "014",
+                    title: "塔瑪爾之詩（其三）：後木",
+                    prosodyImageUrl: "images/後木-01.png",
+                    poemLines: [
+                        "斷髮叢森墜哭巢[1]，巢雛十四放含苞。",
+                        "名承聖樹柢根固[2]，采繼親顏眉目媌[3]。",
+                        "嫡脈重歸憑婿顯[4]，嚴君又黜藉邪姣[5]。",
+                        "王枝朽腐遺哀木，木匠殷勤育末梢。"
+                    ],
+                    notes: {
+                        "1": "斷髮叢森：阿貝沙隆以俊美見稱，特別是其頭髮，但卻在戰事中頭髮被叢林裡的樹枝纏着，被約阿布擊殺，見〈撒慕爾紀下14:25-26〉。",
+                        "2": "聖樹：椰棗樹，「塔瑪爾」在希伯來文中為「椰棗樹」，見 https://www.fao.org/4/y4360e/y4360e06.htm",
+                        "3": "* 采繼親顏眉目媌：小塔瑪爾如同父親和姑姑一樣，面容美麗，見〈撒慕爾下13:1〉、〈14:25-27〉；\n** 采：姿采、風采；\n*** 媌：粵音矛，貌美的樣子",
+                        "4": "* 嫡脈重歸憑婿顯：《聖經》裡雖無明文講述，但有記載後來撒羅滿之子勒哈貝罕娶了阿貝沙隆的外孫女（原文作女兒，但根據時間推斷應為孫女）、基貝亞人烏黎耳的女兒瑪阿加，阿貝沙隆應只有小塔瑪爾一個女兒，沒有其他子嗣，故瑪阿加應為小塔瑪爾的女兒，勒哈貝罕即為她的女婿。見〈撒慕爾紀下18:18〉、〈列王紀上15:2〉、〈編年紀下11:20〉及〈編年紀下13:2〉；\n** 嫡：王室的正統繼承人；\n*** 顯：顯赫。",
+                        "5": "* 嚴君：阿撒王，即瑪阿加的孫子，在任時嚴厲取締偶像崇拜，甚至廢除了拜偶像的太后瑪阿加；\n** 黜：粵音出，廢除、罷免的意思；\n*** 邪：邪神、偶像；\n**** 姣：粵音希肴切，淫蕩的意思。",
+                        "6": "見〈編年紀上3:2〉",
+                        "7": "見〈編年紀下13:2〉",
+                        "8": "Princely tie/the son-in-law: Rehoboam.",
+                        "9": "Stern king/ruler: Asa",
+                        "10": "See 1 Chronicles 3:2.",
+                        "11": "See 2 Chronicles 13:2."
+                    },
+                    meta: {
+                        form: "七言律詩（仄起首句入韻式）",
+                        rhyme: "平水韻．三肴",
+                        date: "二零二六年七月六日"
+                    },
+                    summary: "追尋阿貝沙隆之女小塔瑪爾與其女瑪阿加之血脈，發現其隱藏於耶穌基督族譜之中，在神義論叩問裡見證基督承載一切。",
+                    bible: "〈撒下〉14、18、〈王上〉15:2、〈編下〉11:20、13:2、〈瑪〉1",
+                    crossCulture: "",
+                    keywords: ["塔瑪爾", "後木", "小塔瑪爾", "瑪阿加", "勒哈貝罕", "阿撒王", "耶穌族譜", "神義論", "七言律詩"],
+                    authorStatement: "寫《塔瑪爾之詩》其一和其二，是因為在再三思考納堂對達味的諫言時，引發了一個神義論的問題：為什麼天主要以無辜嬰孩的夭折和塔瑪爾被強姦來作為對達味的懲罰？當我再往後看下去，看到原來小塔瑪爾的故事並未真正完結，〈列王紀上〉竟然出現了一個極可能是她的女兒的人物——勒哈貝罕的妃子、阿彼雅的母親瑪阿加！小塔瑪爾竟然隱藏在耶穌的族譜裡！一個驚人的神學發現！\n\n本來寫了兩首《塔瑪爾之詩》後還有一首《呱呱》後，就以為這個創作系列已完結。得到這個神學發現時，我決定再寫一首更嚴肅的七律——我會將之視為一份阿貝沙隆的族譜。\n\n如果加入了一條「阿貝沙隆支線」，那耶穌的族譜會是這樣了：\n\n「亞巴郎生依撒格，猶大由（古）塔瑪爾生培勒茲和則辣黑……葉瑟生達味。達味由烏黎雅的妻子生撒羅滿，也和革叔爾王塔耳買的女兒瑪阿加生了阿貝沙隆和（大）塔瑪爾[6]，阿貝沙隆生下了女兒（小）塔瑪爾，小塔瑪耳與基貝亞人烏黎耳生下了女兒瑪阿加[7]，瑪阿加和撒羅滿的兒子勒哈貝罕生阿彼雅，阿彼雅生阿撒……雅各伯生若瑟，瑪利亞的丈夫，瑪利亞生耶穌，他稱為基督。」\n\n寫下了這詩後，不知道關於塔瑪爾的神義論問題，是否有了答案，但至少，讓我知道耶穌基督盛載着一切。",
+                    moodImageUrl: "",
+                    moodCaption: "",
+                    english: {
+                        title: "Poems of Tamar, Part III: The After-Wood",
+                        rows: [
+                            {
+                                lineNumHTML: "1",
+                                poetic: "The shorn hair trapped among the woods, the weeping nest down flies,<br>Where fourteen seasons watched the bud in tender sorrow rise.",
+                                literal: "With hair severed in the tangled woods, the nest plunges into an abyss of weeping;<br>Within that nest, a fledgling of fourteen cycles blossomed from a tender bud."
+                            },
+                            {
+                                lineNumHTML: "2",
+                                poetic: "Named for the holy tree, her roots were anchored deep and true,<br>Blessed with her kindred’s grace, her brow in breathtaking beauty grew.",
+                                literal: "Carrying the name of the sacred tree, her roots were firmly anchored;<br>Inheriting the grace of her kindred, her countenance was breathtakingly beautiful."
+                            },
+                            {
+                                lineNumHTML: "3[8][9]",
+                                poetic: "The rightful line returned to court, upheld by princely ties,<br>Though a stern king deposed her child for bowing to false lies.",
+                                literal: "The rightful royal lineage returned, made prominent through the son-in-law;<br>Yet the stern ruler deposed her again, because of her alluring false idols."
+                            },
+                            {
+                                lineNumHTML: "4",
+                                poetic: "The royal branches rot away, a mourning wood is left;<br>The Carpenter provides His care, to nurse the shoot bereft.",
+                                literal: "The royal branches decayed, leaving behind a mourning wood;<br>Lovingly, The Carpenter cultivates the final, tender shoot."
+                            }
+                        ],
+                        statementParagraphs: [
+                            "I wrote Parts I and II of the Poems of Tamar because, while repeatedly reflecting on the prophet Nathan’s rebuke of King David, a profound question of theodicy was triggered in my mind: Why would the Lord use the tragic death of an innocent infant and the rape of Tamar as the punishments for David’s sins?",
+                            "Yet, as I read further into the scriptures, I realized that the story of the younger Tamar did not truly end there. In the Book of First Kings, a figure appears who is highly likely to be her daughter—Maacah, the wife of King Rehoboam and the mother of King Abijah! This means the younger Tamar is subtly hidden within the genealogy of Jesus Christ! It was a breathtaking theological revelation.",
+                            "Originally, after writing the two Poems of Tamar and another poem titled The Crying of a Newborn (呱呱), I assumed this creative series had reached its conclusion. However, upon uncovering this theological discovery, I resolved to write one more, even more solemn, seven-character regulated verse (七律)—which I view as a poetic genealogy of Absalom.",
+                            "In the Gospel of Matthew, the genealogy of Jesus is originally recorded like this:",
+                            "The book of the genealogy of Jesus Christ, the son of David, the son of Abraham: 'Abraham was the father of Isaac, and Jacob the father of Judah and his brothers, and Judah the father of Perez and Zerah by Tamar... and Jesse the father of David the king. And David was the father of Solomon by the wife of Uriah, and Solomon the father of Rehoboam, and Rehoboam the father of Abijah, and Abijah the father of Asaph... and Jacob the father of Joseph the husband of Mary, of whom Jesus was born, who is called Christ. So all the generations from Abraham to David were fourteen generations, and from David to the deportation to Babylon fourteen generations, and from the deportation to Babylon to the Christ fourteen generations.'",
+                            "But if we interweave this 'Absalom Branch' into the narrative, the genealogy of Jesus would unfold as follows:",
+                            "'Abraham was the father of Isaac, and Judah the father of Perez and Zerah by (the ancient) Tamar... and Jesse the father of David. David, by the wife of Uriah, was the father of Solomon; he also, by Maacah the daughter of Talmai king of Geshur, was the father of Absalom and (the elder) Tamar[10]. Absalom was the father of a daughter, (the younger) Tamar. The younger Tamar, with Uriel of Gibeah, was the mother of a daughter named Maacah[11]. Maacah, with Solomon’s son Rehoboam, was the mother of Abijah, and Abijah was the father of Asa... and Jacob the father of Joseph the husband of Mary, of whom Jesus was born, who is called Christ.'",
+                            "Having penned this poem, I still do not know if the question of theodicy surrounding Tamar has been fully answered. But at the very least, it has made me realize one truth: Jesus Christ holds and carries it all."
+                        ],
+                        credit: "***English version is translated by Google AI."
+                    },
+                    legendImageUrl: "圖例_2-01.png"
+                },
+
+                // ---------------- 【第 14 首（編號 017：道自牙牙）】 ----------------
+                {
+                    code: "017",
+                    num: "017",
+                    title: "道自牙牙",
+                    prosodyImageUrl: "images/道自牙牙-01.png",
+                    poemLines: [
+                        "道可道之神自神[1]，",
+                        "成名成語作氳氤[2]。",
+                        "肉來土去塵間苦[3]，",
+                        "身教牙牙自母娠[4]。"
+                    ],
+                    notes: {
+                        "1": "* 語出《道德經》第一章，「道可道，非常道；名可名，非常名」，意指永恒普遍的道若可用言語道出和命名，就不是永恒普遍的道。\n\n** 神自神：在〈出3〉中，梅瑟問天主的名字，祂答說「我是自有者」。",
+                        "2": "* 成名：同注釋 1。\n\n** 氳氤：粵音溫恩，為「氤氳」的倒裝，意為萬物交互作用而變化生長。",
+                        "3": "* 肉來土去：見〈創3:19〉",
+                        "4": "* 牙牙：幼兒學語的聲音。\n\n** 娠：粵音娠，懷胎的意思。"
+                    },
+                    meta: {
+                        form: "七言絕句、藏頭詩（仄起首句入韻）",
+                        rhyme: "平水韻．十一真",
+                        date: "二零二六年七月三十一日"
+                    },
+                    summary: "以「道成肉身」四字藏頭，對話老子《道德經》與〈出谷紀〉自有者之名，默想聖言降孕人間、牙牙學語之奧蹟。",
+                    bible: "〈出〉3、〈創〉3:19",
+                    crossCulture: "老子《道德經》第一章",
+                    keywords: ["道自牙牙", "道成肉身", "藏頭詩", "道德經", "道可道", "自有者", "氤氳", "七言絕句"],
+                    authorStatement: "創作此詩之前，剛為一名學生寫了一首藏頭詩，就想，不如也為我的信仰唐詩寫一首藏頭詩，第一個意念就想起了「道成肉身」。\n\n中國道家有言言「道可道，非常道；名可名，非常名」，哪麼，有沒有可道之道、可名之名？或許就只有三位一體的天主本身可以言道、名道、成道、和行道了。",
+                    moodImageUrl: "images/mandorla/道自牙牙_mandorla_dual-02.png",
+                    moodCaption: "",
+                    english: null,
+                    legendImageUrl: "圖例_2-01.png"
+                },
+
+                // ---------------- 【第 15 首（編號 019：狗族．其一）】 ----------------
+                {
+                    code: "019",
+                    num: "019",
+                    title: "狗族．其一",
+                    prosodyImageUrl: "images/狗族-01.png",
+                    poemLines: [
+                        "流離冷餓撿扔來，噬吃王妻啃罪腮[1]。",
+                        "信婦悲求人子助[2]，還容我族飽孩檯。"
+                    ],
+                    notes: {
+                        "1": "* 見〈列王紀下9:30-37〉。王妻：指北國以色列王后伊則貝耳，其夫為阿哈布王。\n\n** 腮：面頰。",
+                        "2": "見〈瑪15:21-28〉。"
+                    },
+                    meta: {
+                        form: "七言絕句（平起首句入韻）",
+                        rhyme: "平水韻．十灰",
+                        date: "二零二六年八月十日"
+                    },
+                    summary: "貫通〈列王紀下〉漆冬王后伊則貝耳與〈瑪竇福音〉漆冬婦人之經文呼應，從舊約鄙狗到新約「小狗」省思救恩與時代變遷。",
+                    bible: "〈列王紀下〉9:30-37、〈瑪竇福音〉15:21-28",
+                    crossCulture: "古希臘羅馬寵物文化、當代社會省思",
+                    keywords: ["狗族", "伊則貝耳", "漆冬婦人", "阿哈布", "耶胡", "小狗", "信德", "七言絕句"],
+                    authorStatement: "寫的時候，正正一邊讀着《舊約》〈列王紀〉，一邊讀着《新約》的〈瑪竇福音〉，竟然讓我發現了兩卷經文相關之處：〈列下9〉裡那個拜邪神並被耶胡下令推下樓（見〈列下9:30-37〉，英文 CCB 版作 “Throw her down”，扔她下樓）死亡的以色列王后伊則貝耳，與〈瑪15〉裡求耶穌為女兒驅魔的婦人，一樣都是來自漆冬。伊則貝耳的屍首被野犬分撕吞吃，耶穌在福音裡則跟漆冬婦人說：「拿兒女的餅扔給小狗，是不對的。」新舊約經文均用了「扔」字、也談及狗吃的。福音書的這段經文，不單是肯定婦人的信德，更是耶穌基督為這個民族的未來（婦人的女兒）赦免祖先的罪。\n\n巧合地，撰寫這詩時，恰恰就是內地揭陽的「旺旺事件」鬧得正熱的時候。舊約時代的猶太人鄙視狗，狗只是四處流浪撿拾人類殘羮的下等動物，到了新約時代，隨着希臘化，狗已被視為人類的寵物，耶穌也以「小狗」來稱呼牠們了。放在中國的處境裡，同一個國家，有人活在舊約時代，也有人活在新約時代。",
+                    moodImageUrl: "",
+                    moodCaption: "",
+                    english: null,
+                    legendImageUrl: "圖例_2-01.png"
+                },
+
+                // ---------------- 【第 16 首（編號 023：七色路雙律 — 上下片雙律作品）】 ----------------
+                {
+                    code: "023",
+                    num: "023",
+                    title: "七色路雙律",
+                    prosodyImageUrl: [
+                        "images/七色路上片-01.png",
+                        "images/七色路下片-01.png"
+                    ],
+                    poemLines: [
+                        "別宴忙歸愁雨困，紅車急上念慈祥[1]。",
+                        "橙熒斷暗凝孤路，搖撥難安鎖悶廂[2]。",
+                        "月后何曾憐處子[3]？黃盤業已蓋烏裳[4]",
+                        "青燈復亮馳行疾[5]，默允途人往禍殃。",
+                        "",
+                        "靅夜悲途天欲絕[6]，幽藍似問哭人寰！",
+                        "溫言或暖淒寒雨，冷靛猶封潤血顏！",
+                        "玄幕寅霄蛤靜去[7]，紫暈卯曉鴿鳴還[8]。",
+                        "含枝夕夕年年渡[9]，但望霓虹抹淚潸[10]！"
+                    ],
+                    notes: {
+                        "1": "慈祥：母親。",
+                        "2": "橙熒：比喻街燈。",
+                        "3": "月后：希臘神話裡月亮女神阿提米斯 (Artemis)，她是狩獵之神，亦是兒童和女性的守護之神。",
+                        "4": "黃盤：指月亮，案發當晚為農曆五月十二，若無雲雨，應見凸月漸盈。",
+                        "5": "青燈：交通燈。",
+                        "6": "靅：粵音費，昏暗的意思。",
+                        "7": "* 玄幕：玄，黑色：玄幕：夜幕。\n** 寅：粵音仁，深夜3時至5時。\n*** 霄：天空。\n**** 蛤：粵音霞，蟾蜍。",
+                        "8": "* 紫暈：天亮時雲間紫色的光暈。\n** 卯：粵音牡，清晨5時至7時。",
+                        "9": "含枝：諾厄和家人渡過暴雨後，從方舟放出鴿子，及後鴿子含着橄欖枝回來時，表示水已退。見〈創世紀8:11〉",
+                        "10": "潸：粵音山，流淚的樣子。"
+                    },
+                    meta: {
+                        form: "七言律詩（上下片各一、仄起首句不入韻）",
+                        rhyme: "平水韻．七陽、十五刪",
+                        date: "二零二六年八月二十一日"
+                    },
+                    summary: "以紅、橙、黃、青、藍、靛、紫七色與諾厄彩虹許諾，紀念上世紀八十年代雨夜遇害的十七歲虔誠少女教友，在罪惡與死亡前見證信仰。",
+                    bible: "〈創世紀〉8:11、9:12-17",
+                    crossCulture: "希臘神話阿提米斯（Artemis）、香港集體記憶",
+                    keywords: ["七色路雙律", "彩虹", "諾厄方舟", "創世紀", "見證", "阿提米斯", "上下片雙律", "七言律詩"],
+                    authorStatement: "上世紀80年代一個夏天的雨夜，一個十七歲的少女在謝師宴後因為害怕家人擔心，匆忙上了一架的士回家，陰差陽錯，那輛的士的司機是一個連環殺手……\n\n關於這件案件，坊間已製作過很多電影、電視片集，這個凶手已成為這個城市的集體記憶。我們透過這些影視作品，對於凶手的心理和犯罪手法，好像已經耳熟能詳了。然而，我希望，我們還可以記得的，是其中一名受害者，也就是那位少女是，一個虔誠的教友，甚至在她被凶手鎖了起來時，仍然真誠地與凶手談了數小時關於人生和信仰的話題——她是一個見證者，在罪惡與死亡之前，仍然為信仰與良善作見證。\n\n創世時代的滅世暴雨、天主對諾厄的彩虹許諾，我們在《聖經》裡讀到。我們不知道天主在那一夜的暴雨過後，為少女作了什麼的許諾。但我們能否為她許諾，在每一次暴雨之中，都沒有把她遺忘，在每一道彩虹之下，與她的靈魂一同感受那雨過天清的明媚？\n\n（案件中尚有三名受害者，我未能一一為她們立詩。我只能就這位少女寫一點文字，作為集體記憶的一小部分。如果讀者了解其他受害人，或者身邊有其他案件的受害人，也希望你能以你的方式為她們記念——無論是詩、是文章、是祈禱、是行動。記憶不應該只是詩人的責任。）",
+                    moodImageUrl: "",
+                    moodCaption: "",
+                    english: {
+                        title: "The Seven-Colored Path: A Double Regulated Verse",
+                        rows: [
+                            {
+                                poetic: "Safe from the feast, she rushed through rain so blind,<br>Into the red cab, keeping mother in mind.",
+                                literal: "Leaving the banquet in haste, distressed by the trapping rain,<br>She quickly boarded the red car, thinking of her mother's care."
+                            },
+                            {
+                                poetic: "As orange streetlamps flashed on lone roads bleak,<br>The wipers swung within a cage so meek.",
+                                literal: "The orange glimmer of streetlamps pierced the dark, solitary road,<br>The wipers swung uneasily, locking her inside the suffocating cabin."
+                            },
+                            {
+                                poetic: "Did Artemis e'er shield a maiden’s head?<br>A yellow disc of moon is o'er-clouded with dread!",
+                                literal: "Did Artemis e'er shield a maiden’s head?<br>A yellow disc of moon is o'er-clouded with dread!"
+                            },
+                            {
+                                poetic: "The green light turns; the killer speeds ahead,<br>Passers-by walk, oblivious where they’re led!",
+                                literal: "The green light shines again as the vehicle speeds away,<br>Silently letting the passers-by walk toward their own doom!"
+                            },
+                            {
+                                poetic: "The blue sky asked why mortals weep and die,<br>Through a path of sorrow, neath a hopeless sky.",
+                                literal: "On this sorrowful path in the torrential night, heaven itself seemed despairing,<br>The blue abyss seemed to ask why humanity must weep!"
+                            },
+                            {
+                                poetic: "Her gentle words might warm the bitter sleet,<br>Yet cold, pale indigo seals her flushed face, sweet.",
+                                literal: "Her gentle words might have warmed the chilling rain,<br>Yet the cold indigo [of deathly complexion] seals her once blood-flushed, radiant face!"
+                            },
+                            {
+                                poetic: "At dawn, the toadlike shadow takes its flight,<br>A violet dawn brings back the dove of light.",
+                                literal: "In the third watch of the night, the toadlike monster silently retreated,<br>By the fourth watch, a violet dawn broke as the doves returned cooing."
+                            },
+                            {
+                                poetic: "The dove, with branch, flies on through year and year,<br>Hoping the rainbow wipes away each tear.",
+                                literal: "Bearing a branch, crossing the tides of time evening after evening, year after year,<br>Longing only for the rainbow to wipe away her falling tears."
+                            }
+                        ],
+                        statementParagraphs: [
+                            "On a rainy summer night in the 1980s, a seventeen-year-old girl, rushing home after a graduation dinner because she worried her family would be anxious, stepped into a taxi. Through a cruel twist of fate, the driver of that taxi was a serial killer…",
+                            "Countless movies and television series have been produced about this case, making the killer a permanent fixture in this city’s collective memory. Through these media adaptations, we seem to have become intimately familiar with the killer’s psychology and criminal methods. Yet, what I hope we can remember instead is one of his victims—that very young girl. She was a devout believer. Even when she was locked away by the killer, she still spent hours sincerely talking to him about life and faith. She was a witness—one who bore witness to faith and goodness even in the face of absolute sin and death.",
+                            "What exactly they said to each other that night is known only to God and the killer. And yet, while we have remembered the murderer, why does it feel as though she has been left absent from our memories?",
+                            "In the Book of Genesis, we read of the catastrophic deluge that destroyed the world and God’s promise of the rainbow to Noah. We do not know what promise God made to that young girl after the torrential downpour of that fateful night. But can we make a promise to her? Can we promise that in every heavy rainstorm, we will never forget her, and beneath every rainbow, we will feel alongside her soul the radiant brightness of the cleared skies after the storm?",
+                            "(There were three other victims in this tragedy whom I could not write individual poems for. I can only offer these words for this young girl as a small fragment of our collective memory. If you, the reader, know of the other victims, or if there are victims of other tragedies around you, I hope you will remember them in your own way—whether through a poem, an article, a prayer, or an action. Memory should not be the responsibility of the poet alone.)"
+                        ],
+                        credit: "***English version is translated by Google AI."
+                    },
+                    legendImageUrl: "圖例_2-01.png"
+                }
+
+                /* ==================================================================
+                   【空白標準範本 — 新增詩作時請複製以下整段，貼到上方最後一首的逗號後】
+                   ==================================================================
+                ,
+                {
+                    code: "024",
+                    num: "024",
+                    title: "新作詩題",
+                    prosodyImageUrl: "images/新作詩題-01.png", // 若有上下片兩幅格律圖，可改為陣列 ["images/上片.png", "images/下片.png"]
+                    poemLines: [
+                        "第一句詩文，",
+                        "第二句詩文[1]。",
+                        "第三句詩文，",
+                        "第四句詩文[2]。"
+                    ],
+                    notes: {
+                        "1": "填寫註釋 [1] 的內容（若無註釋可留空 {} ）。",
+                        "2": "填寫註釋 [2] 的內容。"
+                    },
+                    meta: {
+                        form: "五言律詩（或七言律詩、七言絕句）",
+                        rhyme: "平水韻．某某韻",
+                        date: "二零二六年某月某日"
+                    },
+                    summary: "填寫內容簡介（將顯示於總目次表，並可供左側搜尋）。",
+                    bible: "填寫相關聖經章節（如〈撒慕爾紀下〉14章）",
+                    crossCulture: "填寫跨文化內容（如《詩經》草木意象）",
+                    keywords: ["關鍵字一", "關鍵字二"],
+                    authorStatement: "填寫作者自述（分段請用 \\n\\n 隔開）。",
+                    moodImageUrl: "",
+                    moodCaption: "",
+                    english: null,
+                    legendImageUrl: "圖例_2-01.png"
+                }
+                ================================================================== */
+            ]
+        };
+
+        let currentIndex = -1; // 預設進入總目次頁，方便瀏覽整部詩集索引
+        let activeIndexTab = 'catalog'; // 'catalog' | 'preface' | 'authorBio' | 'appendix'
+        let tocFilterQuery = ''; // 總目次頁搜尋關鍵字
+
+        const staticTocView = document.getElementById('static-toc-view');
+        const bookContainer = document.getElementById('book-container');
+        const btnPrev = document.getElementById('btn-prev');
+        const btnNext = document.getElementById('btn-next');
+        const btnToc = document.getElementById('btn-toc');
+        const pageIndicator = document.getElementById('page-indicator');
+
+        const sidebarToc = document.getElementById('sidebar-toc');
+        const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+        const sidebarBookTitle = document.getElementById('sidebar-book-title');
+        const sidebarBookSub = document.getElementById('sidebar-book-sub');
+        const sidebarSearchInput = document.getElementById('sidebar-search-input');
+        const sidebarSearchClear = document.getElementById('sidebar-search-clear');
+        const sidebarList = document.getElementById('sidebar-list');
+
+        const popover = document.getElementById('footnote-popover');
+        const popoverTitle = document.getElementById('footnote-popover-title');
+        const popoverCopyBtn = document.getElementById('footnote-copy-btn');
+        const popoverContent = document.getElementById('footnote-popover-content');
+        let activeNoteTarget = null;
+        let isPopoverPinned = false;
+        let hidePopoverTimer = null;
+
+        // 窄螢幕側欄抽屜開關函式
+        function openMobileSidebar() {
+            if (sidebarToc) sidebarToc.classList.add('is-open');
+            if (sidebarBackdrop) sidebarBackdrop.classList.add('is-open');
+        }
+
+        function closeMobileSidebar() {
+            if (sidebarToc) sidebarToc.classList.remove('is-open');
+            if (sidebarBackdrop) sidebarBackdrop.classList.remove('is-open');
+        }
+
+        // 渲染左側目錄列表（自動結合 HTML 總目次表格中的資料，支援即時搜尋）
+        function getCatalogMetaFromDOM(poem) {
+            const code = (poem.code || poem.num || '').trim();
+            const row = document.querySelector(`#toc-catalog-tbody tr[data-poem-code="${code}"]`) ||
+                        Array.from(document.querySelectorAll('#toc-catalog-tbody tr')).find(tr => {
+                            const firstCell = tr.querySelector('td');
+                            return firstCell && firstCell.textContent.trim() === code;
+                        });
+            if (!row) return '';
+            return row.textContent.replace(/\s+/g, ' ').trim();
+        }
+
+        function matchesPoemQuery(poem, kw) {
+            if (!kw) return true;
+            const domRowText = getCatalogMetaFromDOM(poem);
+            const searchableFields = [
+                domRowText,
+                poem.code,
+                poem.num,
+                poem.title,
+                poem.summary,
+                poem.bible,
+                poem.crossCulture,
+                poem.meta && poem.meta.form,
+                poem.meta && poem.meta.rhyme,
+                poem.english && poem.english.title,
+                ...(poem.keywords || []),
+                ...(poem.poemLines || [])
+            ].filter(Boolean).join(' ').toLowerCase();
+
+            return searchableFields.includes(kw);
+        }
+
+        function renderSidebarList(filterKeyword = '') {
+            const kw = filterKeyword.trim().toLowerCase();
+            sidebarBookTitle.textContent = ANTHOLOGY_DATA.sidebarTitle || ANTHOLOGY_DATA.bookTitle;
+            sidebarBookSub.textContent = ANTHOLOGY_DATA.authorNote;
+
+            const matched = ANTHOLOGY_DATA.poems
+                .map((poem, index) => ({ poem, index }))
+                .filter(({ poem }) => matchesPoemQuery(poem, kw));
+
+            if (matched.length === 0) {
+                sidebarList.innerHTML = `<li class="sidebar-empty-hint">未尋得相符之詩篇</li>`;
+                return;
+            }
+
+            sidebarList.innerHTML = matched.map(({ poem, index }) => `
+                <li class="sidebar-item ${index === currentIndex ? 'is-active' : ''}" data-index="${index}">
+                    <span class="sidebar-item-num">${poem.code || poem.num}</span>
+                    <span>${poem.title}</span>
+                </li>
+            `).join('');
+
+            sidebarList.querySelectorAll('.sidebar-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const idx = parseInt(item.getAttribute('data-index'), 10);
+                    goToPage(idx);
+                    closeMobileSidebar();
+                });
+            });
+        }
+
+        // 切換總目次頁的分頁籤（詩作總目 / 新景律宣言與總序 / 作者簡介 / 附錄）
+        function switchIndexTab(tab) {
+            activeIndexTab = tab;
+            document.querySelectorAll('.index-tab-btn').forEach(btn => {
+                btn.classList.toggle('is-active', btn.getAttribute('data-tab') === tab);
+            });
+            ['catalog', 'preface', 'authorBio', 'appendix'].forEach(panelKey => {
+                const panel = document.getElementById(`tab-panel-${panelKey}`);
+                if (panel) {
+                    panel.classList.toggle('is-hidden', panelKey !== tab);
+                }
+            });
+        }
+
+        // 顯示「Dreamweaver 靜態可編輯總目次頁」（保留你在 HTML 表格中的任何修改，並自動綁定點擊與搜尋）
+        function renderTOC(tab = activeIndexTab) {
+            hideFootnotePopover();
+            closeMobileSidebar();
+            document.body.classList.add('is-toc-view');
+            currentIndex = -1;
+            window.scrollTo({ top: 0, behavior: 'instant' });
+
+            if (staticTocView) staticTocView.classList.remove('is-hidden');
+            if (bookContainer) bookContainer.classList.add('is-hidden');
+
+            switchIndexTab(tab);
+            syncStaticCatalogRows();
+            updateNavigation();
+        }
+
+        // 自動為 HTML 總目次表格的每一列綁定點擊跳轉（依「編號」對應詩作，或依列順序對應）
+        function syncStaticCatalogRows() {
+            const tbody = document.getElementById('toc-catalog-tbody');
+            if (!tbody) return;
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            rows.forEach((tr, rowIdx) => {
+                if (tr.id === 'toc-empty-row') return;
+                tr.classList.add('catalog-row');
+                const cells = tr.querySelectorAll('td');
+                const cellCode = (tr.getAttribute('data-poem-code') || (cells[0] ? cells[0].textContent.trim() : '')).trim();
+                let targetIndex = ANTHOLOGY_DATA.poems.findIndex(p => (p.code || p.num) === cellCode);
+                if (targetIndex === -1 && cellCode === '' && rowIdx < ANTHOLOGY_DATA.poems.length) {
+                    targetIndex = rowIdx;
+                }
+                tr.onclick = () => {
+                    if (targetIndex >= 0) {
+                        goToPage(targetIndex);
+                    } else {
+                        // 若在 Dreamweaver 表格新增了列，但下方 poems 陣列尚未補上詩文，顯示優雅的編校提示頁
+                        renderPendingPoemFromRow(cells, cellCode);
+                    }
+                };
+            });
+        }
+
+        // 當表格列尚未在 poems 陣列填入正文時，顯示優雅的編校提示頁（避免點擊無反應）
+        function renderPendingPoemFromRow(cells, cellCode) {
+            hideFootnotePopover();
+            document.body.classList.remove('is-toc-view');
+            if (staticTocView) staticTocView.classList.add('is-hidden');
+            if (bookContainer) bookContainer.classList.remove('is-hidden');
+
+            const titleZh = cells[1] ? (cells[1].querySelector('.catalog-title-zh')?.textContent.trim() || cells[1].textContent.trim()) : `編號 ${cellCode}`;
+            const formText = cells[2] ? cells[2].textContent.trim() : '—';
+            const summaryText = cells[3] ? cells[3].textContent.trim() : '';
+            const bibleText = cells[4] ? cells[4].textContent.trim() : '—';
+            const crossText = cells[5] ? cells[5].textContent.trim() : '—';
+
+            currentIndex = 0;
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            renderSidebarList(sidebarSearchInput.value);
+
+            bookContainer.innerHTML = `
+                <section class="upper-sheet">
+                    <header class="poem-top-header">
+                        <h1 class="poem-title">${titleZh}</h1>
+                    </header>
+                    <div class="slot-placeholder-box" style="max-width: 640px; padding: 3rem 2rem; line-height: 2.2;">
+                        【編號 ${cellCode || '待編'} ・ 詩文尚在整理編校中】<br><br>
+                        體裁：${formText}　｜　相關聖經：${bibleText}　｜　跨文化：${crossText}<br>
+                        ${summaryText ? `簡介：${summaryText}<br><br>` : '<br>'}
+                        <span style="font-size: 0.88rem;">（請於程式碼檢視下方 ANTHOLOGY_DATA.poems 陣列中補入 code: "${cellCode}" 之詩作內容）</span>
+                    </div>
+                </section>
+            `;
+            btnPrev.disabled = false;
+            btnPrev.textContent = '目次 →';
+            btnNext.disabled = true;
+            btnToc.style.visibility = 'visible';
+            pageIndicator.textContent = `編號 ${cellCode || '待編'}`;
+        }
+
+        // 綁定總目次頁搜尋框的即時過濾事件（直接過濾 HTML 表格的 <tr> 列）
+        function bindTocSearchEvents() {
+            const tocInput = document.getElementById('toc-search-input');
+            const tocClear = document.getElementById('toc-search-clear');
+            if (!tocInput) return;
+
+            tocInput.addEventListener('input', (e) => {
+                tocFilterQuery = e.target.value;
+                if (tocClear) {
+                    tocClear.classList.toggle('is-visible', tocFilterQuery.length > 0);
+                }
+                const tbody = document.getElementById('toc-catalog-tbody');
+                if (!tbody) return;
+
+                const kw = tocFilterQuery.trim().toLowerCase();
+                const rows = Array.from(tbody.querySelectorAll('tr'));
+                let visibleCount = 0;
+
+                rows.forEach(tr => {
+                    if (tr.id === 'toc-empty-row') return;
+                    const rowText = tr.textContent.replace(/\s+/g, ' ').toLowerCase();
+                    const isMatch = !kw || rowText.includes(kw);
+                    tr.style.display = isMatch ? '' : 'none';
+                    if (isMatch) visibleCount++;
+                });
+
+                let emptyRow = document.getElementById('toc-empty-row');
+                if (visibleCount === 0) {
+                    if (!emptyRow) {
+                        emptyRow = document.createElement('tr');
+                        emptyRow.id = 'toc-empty-row';
+                        emptyRow.innerHTML = `<td colspan="7" style="text-align:center; padding: 2.5rem 1rem; color: var(--ink-muted); letter-spacing: 0.15em;">未尋得相符之詩篇</td>`;
+                        tbody.appendChild(emptyRow);
+                    }
+                    emptyRow.style.display = '';
+                } else if (emptyRow) {
+                    emptyRow.style.display = 'none';
+                }
+            });
+
+            if (tocClear) {
+                tocClear.addEventListener('click', () => {
+                    tocFilterQuery = '';
+                    tocInput.value = '';
+                    tocClear.classList.remove('is-visible');
+                    tocInput.dispatchEvent(new Event('input'));
+                    tocInput.focus();
+                });
+            }
+        }
+
+        // 將詩句中的 [1]、[2] 轉換為可懸停互動的註釋標記
+        function formatLineWithNotes(lineText, poemIndex) {
+            return lineText.replace(/\[(\d+)\]/g, (match, noteKey) => {
+                return `<span class="note-ref" data-poem="${poemIndex}" data-note="${noteKey}" tabindex="0">[${noteKey}]</span>`;
+            });
+        }
+
+        // 渲染單首近體詩內頁
+        function renderPoem(index) {
+            hideFootnotePopover();
+            document.body.classList.remove('is-toc-view');
+            if (staticTocView) staticTocView.classList.add('is-hidden');
+            if (bookContainer) bookContainer.classList.remove('is-hidden');
+
+            const poem = ANTHOLOGY_DATA.poems[index];
+            if (!poem) return;
+
+            currentIndex = index;
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            renderSidebarList(sidebarSearchInput.value);
+
+            const prosodyList = Array.isArray(poem.prosodyImageUrl)
+                ? poem.prosodyImageUrl.filter(Boolean)
+                : (poem.prosodyImageUrl ? [poem.prosodyImageUrl] : []);
+
+            const prosodyHTML = prosodyList.length > 0
+                ? prosodyList.map((imgUrl, imgIdx) => `
+                   <div class="prosody-image-frame">
+                       <img src="${imgUrl}" alt="${poem.title} 格律視覺圖${prosodyList.length > 1 ? `（${imgIdx === 0 ? '上片' : imgIdx === 1 ? '下片' : `之${imgIdx + 1}`}）` : ''}"
+                            onerror="handleImageFallback(this)">
+                       <div class="slot-placeholder-box" style="display:none;">
+                           【格律視覺圖預留位${prosodyList.length > 1 ? `・${imgIdx === 0 ? '上片' : imgIdx === 1 ? '下片' : `之${imgIdx + 1}`}` : ''}】<br>
+                           檔案路徑：${imgUrl}<br>
+                           （將此 HTML 放回你的本地網站資料夾後即可自動顯示圖片）
+                       </div>
+                   </div>
+                `).join('')
+                : `<div class="slot-placeholder-box">
+                       【格律視覺圖預留位】<br>
+                       請於程式碼 prosodyImageUrl 填入此詩之格律圖象路徑
+                   </div>`;
+
+            const formattedPoemLines = poem.poemLines
+                .map(line => formatLineWithNotes(line, index))
+                .join('\n');
+
+            const hasMood = Boolean(poem.moodImageUrl);
+            const hasEnglish = Boolean(poem.english && poem.english.rows && poem.english.rows.length > 0);
+            const legendUrl = poem.legendImageUrl || ANTHOLOGY_DATA.defaultLegendImage;
+
+            const moodHTML = hasMood ? `
+                <section class="mood-image-section" aria-label="意境示意圖">
+                    <img src="${poem.moodImageUrl}" alt="${poem.moodCaption || '意境示意圖'}"
+                         onerror="handleImageFallback(this)">
+                    <div class="slot-placeholder-box" style="display:none; max-width:520px; margin:0 auto;">
+                        【意境／徽記圖預留位】<br>
+                        檔案路徑：${poem.moodImageUrl}
+                    </div>
+                    ${poem.moodCaption ? `<div class="image-caption">${poem.moodCaption}</div>` : ''}
+                </section>
+            ` : '';
+
+            const englishHTML = hasEnglish ? `
+                <section class="english-section" aria-label="English Translation">
+                    <div class="en-section-label">English Translation</div>
+                    ${poem.english.title ? `<h3 class="en-poem-title">${poem.english.title}</h3>` : ''}
+                    
+                    <table class="translation-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 3.6rem;">&nbsp;</th>
+                                <th style="width: 47%;">Poetic Verse (Rhymed &amp; Metrical)</th>
+                                <th style="width: 47%;">Close Literal Translation</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${poem.english.rows.map((row, idx) => `
+                                <tr>
+                                    <td class="line-num">${formatLineWithNotes(String(row.lineNumHTML || (idx + 1)), index)}</td>
+                                    <td>${formatLineWithNotes(row.poetic, index)}</td>
+                                    <td>${formatLineWithNotes(row.literal, index)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+
+                    ${(poem.english.statementParagraphs && poem.english.statementParagraphs.length > 0) ? `
+                        <div class="en-statement-block">
+                            <h4>Author's Statement:</h4>
+                            ${poem.english.statementParagraphs.map(p => `<p>${formatLineWithNotes(p, index)}</p>`).join('')}
+                            ${poem.english.credit ? `<div class="en-credit">${poem.english.credit}</div>` : ''}
+                        </div>
+                    ` : ''}
+                </section>
+            ` : '';
+
+            const legendHTML = legendUrl ? `
+                <section class="legend-bottom-section" aria-label="格律視覺圖圖例">
+                    <img src="${legendUrl}" alt="格律視覺圖圖例"
+                         onerror="handleImageFallback(this)">
+                    <div class="slot-placeholder-box" style="display:none;">
+                        【置底圖例預留位】<br>
+                        檔案路徑：${legendUrl}
+                    </div>
+                </section>
+            ` : '';
+
+            bookContainer.innerHTML = `
+                <section class="upper-sheet">
+                    <!-- 1. 詩題置頂，橫排 -->
+                    <header class="poem-top-header">
+                        <h1 class="poem-title">${poem.title}</h1>
+                    </header>
+
+                    <!-- 2. 標題下方：左面為格律圖；右面為直排詩作資料 -->
+                    <div class="meta-prosody-grid">
+                        <div class="prosody-left-box">
+                            ${prosodyHTML}
+                        </div>
+
+                        <aside class="poem-meta-right" aria-label="詩作資料">
+                            <div>
+                                <span class="meta-label">體裁</span>
+                                <span>${poem.meta.form}</span>
+                            </div>
+                            <div>
+                                <span class="meta-label">韻部</span>
+                                <span>${poem.meta.rhyme}</span>
+                            </div>
+                            <div>
+                                <span class="meta-label">創作日期</span>
+                                <span>${poem.meta.date}</span>
+                            </div>
+                        </aside>
+                    </div>
+
+                    <!-- 3. 下方為詩文箋注，橫排（常駐顯示，附景教絳紫標題） -->
+                    <section class="annotated-poem-section" aria-label="詩文箋注">
+                        <h2 class="horizontal-sub-heading">詩文箋注</h2>
+                        <div id="poem-body-col" class="poem-body-horizontal">${formattedPoemLines}</div>
+                    </section>
+
+                    <!-- 4. 再下方為作者自述，橫排 -->
+                    ${poem.authorStatement ? `
+                        <aside class="author-note-horizontal" aria-label="作者自述">
+                            <h2 class="horizontal-sub-heading">作者自述</h2>
+                            <div class="author-note-text">${formatLineWithNotes(poem.authorStatement, index)}</div>
+                        </aside>
+                    ` : ''}
+                </section>
+
+                ${(hasMood || hasEnglish || legendUrl) ? `
+                    <div class="lower-sheet">
+                        ${moodHTML}
+                        ${englishHTML}
+                        ${legendHTML}
+                    </div>
+                ` : ''}
+            `;
+
+            bindFootnoteEvents();
+            updateNavigation();
+        }
+
+        function bindFootnoteEvents() {
+            const refs = document.querySelectorAll('.note-ref');
+            refs.forEach(ref => {
+                ref.addEventListener('mouseenter', (e) => {
+                    clearTimeout(hidePopoverTimer);
+                    if (!isPopoverPinned) {
+                        showFootnotePopover(e.target, false);
+                    }
+                });
+
+                ref.addEventListener('mouseleave', () => {
+                    if (!isPopoverPinned) {
+                        scheduleHideFootnotePopover();
+                    }
+                });
+
+                ref.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    clearTimeout(hidePopoverTimer);
+                    if (activeNoteTarget === e.target && popover.classList.contains('is-visible') && isPopoverPinned) {
+                        hideFootnotePopover();
+                    } else {
+                        showFootnotePopover(e.target, true);
+                    }
+                });
+            });
+        }
+
+        // 讓滑鼠移入註釋視窗時保持開啟，離開視窗後才延遲關閉
+        popover.addEventListener('mouseenter', () => {
+            clearTimeout(hidePopoverTimer);
+        });
+
+        popover.addEventListener('mouseleave', () => {
+            if (!isPopoverPinned) {
+                scheduleHideFootnotePopover();
+            }
+        });
+
+        popover.addEventListener('click', (e) => {
+            e.stopPropagation();
+        });
+
+        // 一鍵複製註釋文字（相容 iframe 與本機瀏覽器）
+        popoverCopyBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const textToCopy = popoverContent.innerText || popoverContent.textContent;
+            if (!textToCopy) return;
+
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = textToCopy;
+            tempTextarea.style.position = 'fixed';
+            tempTextarea.style.opacity = '0';
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            try {
+                document.execCommand('copy');
+                popoverCopyBtn.textContent = '已複製 ✓';
+                setTimeout(() => {
+                    popoverCopyBtn.textContent = '複製';
+                }, 1600);
+            } catch (err) {
+                popoverCopyBtn.textContent = '請手動選取';
+            }
+            document.body.removeChild(tempTextarea);
+        });
+
+        function scheduleHideFootnotePopover() {
+            clearTimeout(hidePopoverTimer);
+            hidePopoverTimer = setTimeout(() => {
+                hideFootnotePopover();
+            }, 280);
+        }
+
+        function formatNoteTextWithLinks(rawText) {
+            const escaped = rawText
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+            return escaped.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+        }
+
+        function showFootnotePopover(targetEl, pin = false) {
+            const poemIdx = parseInt(targetEl.getAttribute('data-poem'), 10);
+            const noteKey = targetEl.getAttribute('data-note');
+            const poem = ANTHOLOGY_DATA.poems[poemIdx];
+            if (!poem || !poem.notes || !poem.notes[noteKey]) return;
+
+            activeNoteTarget = targetEl;
+            isPopoverPinned = pin;
+            popoverTitle.textContent = pin ? `註釋 [${noteKey}]（已釘選）` : `註釋 [${noteKey}]`;
+            popoverCopyBtn.textContent = '複製';
+            popoverContent.innerHTML = formatNoteTextWithLinks(poem.notes[noteKey]);
+
+            popover.classList.add('is-visible');
+
+            const rect = targetEl.getBoundingClientRect();
+            const popRect = popover.getBoundingClientRect();
+            const margin = 10;
+
+            // 優先在標記上方或下方貼近顯示，讓滑鼠可以輕鬆滑入
+            let left = rect.left - popRect.width / 2 + rect.width / 2;
+            if (left < margin) {
+                left = margin;
+            }
+            if (left + popRect.width > window.innerWidth - margin) {
+                left = window.innerWidth - popRect.width - margin;
+            }
+
+            let top = rect.bottom + 8;
+            if (top + popRect.height > window.innerHeight - margin) {
+                top = rect.top - popRect.height - 8;
+            }
+            if (top < margin) {
+                top = margin;
+            }
+
+            popover.style.left = `${left}px`;
+            popover.style.top = `${top}px`;
+        }
+
+        function hideFootnotePopover() {
+            clearTimeout(hidePopoverTimer);
+            activeNoteTarget = null;
+            isPopoverPinned = false;
+            popover.classList.remove('is-visible');
+        }
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.classList.contains('note-ref') && !popover.contains(e.target)) {
+                hideFootnotePopover();
+            }
+        });
+
+        function goToPage(index) {
+            if (index < 0) {
+                renderTOC();
+            } else if (index < ANTHOLOGY_DATA.poems.length) {
+                renderPoem(index);
+            }
+        }
+
+        function updateNavigation() {
+            const total = ANTHOLOGY_DATA.poems.length;
+            const isMobileDrawer = window.innerWidth <= 960;
+
+            if (currentIndex === -1) {
+                btnPrev.disabled = true;
+                btnNext.disabled = total === 0;
+                btnNext.textContent = '← 展卷閱讀';
+                btnToc.style.visibility = 'hidden';
+                pageIndicator.textContent = '目次';
+            } else {
+                btnPrev.disabled = false;
+                btnPrev.textContent = currentIndex === 0 ? '目次 →' : '上一首 →';
+                
+                btnNext.disabled = currentIndex >= total - 1;
+                btnNext.textContent = '← 下一首';
+                
+                btnToc.style.visibility = 'visible';
+                btnToc.textContent = isMobileDrawer ? '目錄檢索' : '目次';
+                pageIndicator.textContent = `${ANTHOLOGY_DATA.poems[currentIndex].num} ／ 共 ${total} 首`;
+            }
+        }
+
+        btnNext.addEventListener('click', () => {
+            if (currentIndex < ANTHOLOGY_DATA.poems.length - 1) {
+                goToPage(currentIndex + 1);
+            }
+        });
+
+        btnPrev.addEventListener('click', () => {
+            if (currentIndex >= 0) {
+                goToPage(currentIndex - 1);
+            }
+        });
+
+        btnToc.addEventListener('click', () => {
+            if (window.innerWidth <= 960) {
+                openMobileSidebar();
+            } else {
+                goToPage(-1);
+            }
+        });
+
+        sidebarBookTitle.addEventListener('click', () => {
+            goToPage(-1);
+            closeMobileSidebar();
+        });
+
+        sidebarBackdrop.addEventListener('click', closeMobileSidebar);
+
+        sidebarSearchInput.addEventListener('input', (e) => {
+            const val = e.target.value;
+            sidebarSearchClear.classList.toggle('is-visible', val.length > 0);
+            renderSidebarList(val);
+        });
+
+        sidebarSearchClear.addEventListener('click', () => {
+            sidebarSearchInput.value = '';
+            sidebarSearchClear.classList.remove('is-visible');
+            renderSidebarList('');
+            sidebarSearchInput.focus();
+        });
+
+        window.addEventListener('resize', updateNavigation);
+
+        document.addEventListener('keydown', (e) => {
+            if (document.activeElement === sidebarSearchInput) {
+                if (e.key === 'Escape') {
+                    sidebarSearchInput.blur();
+                }
+                return;
+            }
+            if (e.key === 'ArrowLeft') {
+                if (currentIndex < ANTHOLOGY_DATA.poems.length - 1) {
+                    goToPage(currentIndex + 1);
+                }
+            } else if (e.key === 'ArrowRight') {
+                if (currentIndex >= 0) {
+                    goToPage(currentIndex - 1);
+                }
+            } else if (e.key === 'Escape') {
+                if (popover.classList.contains('is-visible')) {
+                    hideFootnotePopover();
+                    return;
+                }
+                closeMobileSidebar();
+                goToPage(-1);
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            bindTocSearchEvents();
+            renderSidebarList();
+            renderTOC('catalog');
+        });
+    </script>
+</body>
+</html>
