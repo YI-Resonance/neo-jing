@@ -804,6 +804,10 @@
             border-bottom: 1px solid var(--border-hairline);
         }
 
+        .appendix-article-box {
+            max-width: 1080px;
+        }
+
         .prose-article-title {
             font-size: 1.42rem;
             font-weight: 400;
@@ -819,6 +823,126 @@
             letter-spacing: 0.08em;
             color: var(--ink-secondary);
             white-space: pre-line;
+        }
+
+        /* 附錄：聖經書卷對照表與可摺疊區塊微調 */
+        .appendix-accordion {
+            margin-top: 1.2rem;
+            border: 1px solid var(--border-hairline);
+            border-radius: 3px;
+            background-color: rgba(255, 253, 249, 0.55);
+            overflow: hidden;
+        }
+
+        .appendix-accordion + .appendix-accordion {
+            margin-top: 1.6rem;
+        }
+
+        .appendix-accordion summary {
+            list-style: none;
+            cursor: pointer;
+            padding: 1rem 1.3rem;
+            color: var(--ink-accent);
+            font-size: 1.12rem;
+            font-weight: 400;
+            letter-spacing: 0.14em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: rgba(158, 58, 104, 0.045);
+            transition: background-color 0.2s ease;
+        }
+
+        .appendix-accordion summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .appendix-accordion summary:hover {
+            background-color: rgba(158, 58, 104, 0.09);
+        }
+
+        .appendix-accordion summary::after {
+            content: "＋ 展開";
+            font-size: 0.86rem;
+            letter-spacing: 0.1em;
+            color: var(--ink-muted);
+            flex-shrink: 0;
+        }
+
+        .appendix-accordion[open] summary {
+            border-bottom: 1px solid rgba(158, 58, 104, 0.2);
+        }
+
+        .appendix-accordion[open] summary::after {
+            content: "－ 收合";
+            color: var(--ink-accent);
+        }
+
+        .appendix-accordion-body {
+            padding: 1.2rem 1.3rem 1.4rem;
+        }
+
+        .appendix-poem-link {
+            color: var(--ink-accent);
+            text-decoration: underline;
+            text-decoration-color: rgba(158, 58, 104, 0.38);
+            text-underline-offset: 3px;
+            cursor: pointer;
+            transition: color 0.18s ease, text-decoration-color 0.18s ease;
+        }
+
+        .appendix-poem-link:hover {
+            color: var(--ink-primary);
+            text-decoration-color: var(--ink-primary);
+        }
+
+        .appendix-section-heading {
+            color: var(--ink-accent);
+            font-size: 1.18rem;
+            font-weight: 400;
+            letter-spacing: 0.16em;
+            margin: 1.4rem 0 0.7rem;
+            padding-bottom: 0.4rem;
+            border-bottom: 1px solid rgba(158, 58, 104, 0.22);
+        }
+
+        .appendix-intro-note {
+            font-size: 0.96rem;
+            line-height: 1.9;
+            color: var(--ink-muted);
+            margin-bottom: 1.4rem;
+        }
+
+        .bible-group-row td {
+            background-color: rgba(158, 58, 104, 0.06);
+            color: var(--ink-accent);
+            font-size: 0.94rem;
+            letter-spacing: 0.14em;
+            padding: 0.65rem 0.75rem !important;
+            border-bottom: 1px solid rgba(158, 58, 104, 0.22) !important;
+        }
+
+        .bible-en-name {
+            font-family: var(--font-en);
+            font-size: 1rem;
+            color: var(--ink-secondary);
+            letter-spacing: 0.03em;
+        }
+
+        .bible-abbr-badge {
+            display: inline-block;
+            padding: 0.05rem 0.4rem;
+            border: 1px solid rgba(150, 144, 134, 0.35);
+            border-radius: 2px;
+            font-size: 0.86rem;
+            color: var(--ink-secondary);
+            background-color: rgba(255, 253, 249, 0.8);
+            white-space: nowrap;
+        }
+
+        .bible-deutero-note {
+            font-size: 0.84rem;
+            color: var(--ink-muted);
         }
 
         .is-hidden {
@@ -1416,7 +1540,7 @@
 
             <!-- 2. 新景律宣言與總序（在 Dreamweaver 設計檢視中可直接編輯段落） -->
             <article id="tab-panel-preface" class="prose-article-box is-hidden">
-                <h2 class="prose-article-title">承唐律韻，鑄大公魂——<br>新景律（基督信仰唐詩）宣言</h2>
+                <h2 class="prose-article-title">承唐律韻，鑄大公魂——新景律（基督信仰唐詩）宣言</h2>
                 <div class="prose-article-body">2025年12月，余一時感興，嘗試以「聖母七苦」為題，寫成一首仿唐律詩。雖當中有格律上的瑕疵，但仍覺將信仰題材注入唐詩格律中，有一股全新的美——唐詩嚴謹的格律和神學內容並置在一起，好像相互地成就，神聖的因典雅的而更加神聖，典雅的也因為神聖的而更加典雅。或許是聖神的力量，余繼續用功寫下去，深入地看聖經經文、用人工智能搜集神學觀點和檢查格律，不斷構思新的題材。直到現在，余已經寫成二十六首作品，內容包括《聖經》故事的再現、《聖經》故事的跨文化比較、靈修中的神學思考、教會人物事跡的記述等，一個全新的詩學體系，正在萌芽誕生。
 
 余希望將這個詩學體系，命名為「新景律」。
@@ -1431,7 +1555,7 @@
 
 余現闡釋「新景律」在各個維度上的不同價值。
 
-<h3 style="color: var(--ink-accent); font-size: 1.18rem; font-weight: 400; letter-spacing: 0.16em; margin: 1.8rem 0 0.6rem;">一、神學維度：精嚴格律與神聖秩序的提煉</h3>在宣教實踐中，如何讓宏大的聖道（Logos）進入人心是一大挑戰。「新景律」將廣博的聖經內容與教理，凝練為數十字的近體韻文。這不單是為了方便記誦，更是藝術上的昇華。唐詩精嚴的平仄法度與對仗結構，在美學上完美對應了天主的「神聖秩序」，賦予宗教題材一種現代白話文自由詩所缺乏的莊嚴感。它亦為當代信徒創造了一個思辨平台，在格律的張力中，衝擊並重塑對教理的感悟。
+<h3 style="color: var(--ink-accent); font-size: 1.18rem; font-weight: 400; letter-spacing: 0.16em; margin: 1.8rem 0 0.6rem;">神學維度：精嚴格律與神聖秩序的提煉</h3>在宣教實踐中，如何讓宏大的聖道（Logos）進入人心是一大挑戰。「新景律」將廣博的聖經內容與教理，凝練為數十字的近體韻文。這不單是為了方便記誦，更是藝術上的昇華。唐詩精嚴的平仄法度與對仗結構，在美學上完美對應了天主的「神聖秩序」，賦予宗教題材一種現代白話文自由詩所缺乏的莊嚴感。它亦為當代信徒創造了一個思辨平台，在格律的張力中，衝擊並重塑對教理的感悟。
 
 例如在《贊驢》中，先知撒慕爾和撒烏耳王並置在詩句中，他們各自用不同的方式促使以色列人對抗外敵：先知立石宣示天主的助祐，君王則殺牛以威嚇人民。這些教理在閱讀《聖經》時，因為書卷和章節的區隔，不易被覺知，但藉着詩的重構，兩者牢牢地並置在一起，讓信徒能有更深的神學感悟。
 
@@ -1441,15 +1565,15 @@
 
 嚴肅的格律以外，粵語的相關也為神學帶來了玩味和幽默感。《朔望》中的「聖衫」，和「聖三」正好是諧音，是漢詩中語帶相關的趣味。
 
-<h3 style="color: var(--ink-accent); font-size: 1.18rem; font-weight: 400; letter-spacing: 0.16em; margin: 1.8rem 0 0.6rem;">二、文學史維度：以「超驗性」整合漢語文學中「入世」與「出世」的顧此失彼</h3>中國過去的文學傳統，雖有儒家仁者的心懷天下，亦有道家和佛家的超脫覺悟，但文人常在「入世」與「出世」之間顧此失彼，心懷天下只停留在世俗層面，超脫覺悟則是獨善其身的退隱。五四過後，則以科學為本，強調形而下的寫實主義，往往忽略靈性的感悟。在基督教精神中，普世關懷與靈性救贖並不是割裂的，而當基督教精神注入漢語文學之中，將會激活漢語文學中沉睡的絕對向度——一種「直面神聖和原罪，在苦難中尋求終極救贖」的超驗張力。這種張力，余在創作《前席——先知諫王》和《七色路雙律》中最感受得到。
+<h3 style="color: var(--ink-accent); font-size: 1.18rem; font-weight: 400; letter-spacing: 0.16em; margin: 1.8rem 0 0.6rem;">文學史維度：以「超驗性」整合漢語文學中「入世」與「出世」的顧此失彼</h3>中國過去的文學傳統，雖有儒家仁者的心懷天下，亦有道家和佛家的超脫覺悟，但文人常在「入世」與「出世」之間顧此失彼，心懷天下只停留在世俗層面，超脫覺悟則是獨善其身的退隱。五四過後，則以科學為本，強調形而下的寫實主義，往往忽略靈性的感悟。在基督教精神中，普世關懷與靈性救贖並不是割裂的，而當基督教精神注入漢語文學之中，將會激活漢語文學中沉睡的絕對向度——一種「直面神聖和原罪，在苦難中尋求終極救贖」的超驗張力。這種張力，余在創作《前席——先知諫王》和《七色路雙律》中最感受得到。
 
-<h3 style="color: var(--ink-accent); font-size: 1.18rem; font-weight: 400; letter-spacing: 0.16em; margin: 1.8rem 0 0.6rem;">三、大公精神維度：《聖經》內容漢語化後的文明會通</h3>因受限於平仄和對仗的格律規範，新景律極少使用音譯的人名和地名，而改以「典故化」的形式去指代。例如在《贊驢》一詩中分別以「標石老」和「殺牛君」來指代先知撒慕爾與撒烏耳王，這樣起了「一石四鳥」之用：解決了詩的格律問題、增加詩作的古典韻味、讓讀者能深入鑽研《聖經》內容並留下深刻印象、不論公教徒還是新教徒同樣沒有因譯名而生的閱讀障礙。
+<h3 style="color: var(--ink-accent); font-size: 1.18rem; font-weight: 400; letter-spacing: 0.16em; margin: 1.8rem 0 0.6rem;">大公精神維度：《聖經》內容漢語化後的文明會通</h3>因受限於平仄和對仗的格律規範，新景律極少使用音譯的人名和地名，而改以「典故化」的形式去指代。例如在《贊驢》一詩中分別以「標石老」和「殺牛君」來指代先知撒慕爾與撒烏耳王，這樣起了「一石四鳥」之用：解決了詩的格律問題、增加詩作的古典韻味、讓讀者能深入鑽研《聖經》內容並留下深刻印象、不論公教徒還是新教徒同樣沒有因譯名而生的閱讀障礙。
 
 在詩作上，為了格律的工整和詩意的表達，往往採用了漢語的詞彙和典故。例如《前席——先知諫王》中借用了佛教名詞「真如」去描述達味王在神前坦誠認罪。漢語的詞彙和典故未盡與聖言意思完全吻合，但往往會有異曲同工之效，讓不同文化和信仰產生了對話的良機。
 
 此外，余更嘗試透過拆解漢字的字源和結構，提出神學的思考，可以稱為「漢字神學」。漢字神學並非要創造新的教理，而是透過漢字的結構特性，為既有的啟示提供文化性的詮釋進路。例如在《譱（善）》中以「善」的古字「譱」作聯想，耶穌（羔羊）究竟會如何處理兩人的爭端。
 
-<h3 style="color: var(--ink-accent); font-size: 1.18rem; font-weight: 400; letter-spacing: 0.16em; margin: 1.8rem 0 0.6rem;">四、時代維度：在「數位荒原」中編織信仰</h3>新景律不流於經文翻新，而是直面當代的現實危機。
+<h3 style="color: var(--ink-accent); font-size: 1.18rem; font-weight: 400; letter-spacing: 0.16em; margin: 1.8rem 0 0.6rem;">時代維度：在「數位荒原」中編織信仰</h3>新景律不流於經文翻新，而是直面當代的現實危機。
 
 在內容上，它以古典形式探討環保倫理、批判工具理性、人的存在價值、性侵害與女性處境等現代議題，並且特別關注那些在傳統敘事中被邊緣化的聲音。不同於傳統宗教文學多聚焦於宗徒聖跡、聖王懿行，新景律嘗試進入那些在《聖經》中沉默或被忽略的存在——為主人奔波的驢、由受歧視到被重視的狗、被性侵的塔瑪爾和現代教友、達味和巴特舍巴那個夭折的嬰孩，甚至是凶殺案的凶手。這些邊緣的、受苦的、甚至被定罪的人物與生靈，在新景律的詩行中重新發聲，讓信仰不只是勝利者的凱歌，更是受苦者的哀歌與盼望。這正是處境神學的核心關懷：天主的臨在不僅在聖殿與聖人中，更在十字架下、在邊緣處、在被遺忘的角落。
 
@@ -1459,7 +1583,7 @@
 
 最重要的是，唐詩的格律極其嚴謹，加上其承載的個人記憶、情感深度與處境化的神學洞見，人工智能難以真正仿作。在這個被大數據和演算法支配的人工智能年代，新景律以及唐詩的復興，重新肯定人類經驗——特別是受苦經驗——的不可替代性，可能正是突破科技的異化，找回人類尊嚴的先鋒。
 
-<h3 style="color: var(--ink-accent); font-size: 1.18rem; font-weight: 400; letter-spacing: 0.16em; margin: 1.8rem 0 0.6rem;">五、香港維度：中西文明對話的實體據點</h3>最後，新景律是香港價值的真實體現。
+<h3 style="color: var(--ink-accent); font-size: 1.18rem; font-weight: 400; letter-spacing: 0.16em; margin: 1.8rem 0 0.6rem;">香港維度：中西文明對話的實體據點</h3>最後，新景律是香港價值的真實體現。
 
 華人社會中，香港是少有具備深度文明交融的沃土。語言上，繁體字和粵語始終保留着漢語的古雅，特別是唐詩格律的韻味；處境上，基督宗教在不同華人社會中（陸、台、澳、海外）均在政治、文化、社會層面上遇到各自的挑戰和局限，難以自由地推廣。
 
@@ -1488,9 +1612,192 @@
             </article>
 
             <!-- 4. 附錄 -->
-            <article id="tab-panel-appendix" class="prose-article-box is-hidden">
-                <h2 class="prose-article-title">附錄：新景律格律與圖例說明</h2>
-                <div class="prose-article-body">此處可放置近體詩格律簡介、平水韻／粵韻說明、或視覺圖例之詳細解說。</div>
+            <article id="tab-panel-appendix" class="prose-article-box appendix-article-box is-hidden">
+                <h2 class="prose-article-title">附錄</h2>
+
+                <details class="appendix-accordion" aria-labelledby="appendix-bible-comparison-title">
+                    <summary id="appendix-bible-comparison-title">一、公教與新教《聖經》書卷對照表</summary>
+                    <div class="appendix-accordion-body">
+                        <p class="appendix-intro-note">
+                            本表以公教思高譯本（共 73 卷：舊約 46 卷、新約 27 卷）為序，並與新教和合本（共 66 卷）對照，方便跨傳統讀者檢索詩中經文引註。標記「次經」者為公教正典（舊約第二正典），新教列為次經／旁經（不入和合本 66 卷正文）。
+                        </p>
+
+                        <div class="catalog-table-wrap">
+                            <table class="catalog-table">
+                                <thead>
+                                    <tr>
+                                        <th style="min-width: 145px;">書卷類別</th>
+                                        <th style="min-width: 120px;">公教卷名</th>
+                                        <th style="min-width: 85px;">公教簡稱</th>
+                                        <th style="min-width: 210px;">英文卷名及簡稱</th>
+                                        <th style="min-width: 150px;">新教對應名稱</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- ==================== 舊約 ==================== -->
+                                    <tr class="bible-group-row"><td colspan="5">舊約全書（Old Testament）— 公教 46 卷 ／ 新教 39 卷</td></tr>
+
+                                    <!-- 梅瑟五書 -->
+                                    <tr><td>舊約・梅瑟五書</td><td>創世紀</td><td><span class="bible-abbr-badge">創</span></td><td class="bible-en-name">Genesis (Gen)</td><td>創世記</td></tr>
+                                    <tr><td>舊約・梅瑟五書</td><td>出谷紀</td><td><span class="bible-abbr-badge">出</span></td><td class="bible-en-name">Exodus (Ex / Exod)</td><td>出埃及記</td></tr>
+                                    <tr><td>舊約・梅瑟五書</td><td>肋未紀</td><td><span class="bible-abbr-badge">肋</span></td><td class="bible-en-name">Leviticus (Lev)</td><td>利未記</td></tr>
+                                    <tr><td>舊約・梅瑟五書</td><td>戶籍紀</td><td><span class="bible-abbr-badge">戶</span></td><td class="bible-en-name">Numbers (Num)</td><td>民數記</td></tr>
+                                    <tr><td>舊約・梅瑟五書</td><td>申命紀</td><td><span class="bible-abbr-badge">申</span></td><td class="bible-en-name">Deuteronomy (Dt / Deut)</td><td>申命記</td></tr>
+
+                                    <!-- 歷史書 -->
+                                    <tr><td>舊約・歷史書</td><td>若蘇厄書</td><td><span class="bible-abbr-badge">蘇</span></td><td class="bible-en-name">Joshua (Josh)</td><td>約書亞記</td></tr>
+                                    <tr><td>舊約・歷史書</td><td>民長紀</td><td><span class="bible-abbr-badge">民</span></td><td class="bible-en-name">Judges (Jg / Judg)</td><td>士師記</td></tr>
+                                    <tr><td>舊約・歷史書</td><td>盧德傳</td><td><span class="bible-abbr-badge">盧</span></td><td class="bible-en-name">Ruth (Ruth)</td><td>路得記</td></tr>
+                                    <tr><td>舊約・歷史書</td><td>撒慕爾紀上</td><td><span class="bible-abbr-badge">撒上</span></td><td class="bible-en-name">1 Samuel (1 Sam)</td><td>撒母耳記上</td></tr>
+                                    <tr><td>舊約・歷史書</td><td>撒慕爾紀下</td><td><span class="bible-abbr-badge">撒下</span></td><td class="bible-en-name">2 Samuel (2 Sam)</td><td>撒母耳記下</td></tr>
+                                    <tr><td>舊約・歷史書</td><td>列王紀上</td><td><span class="bible-abbr-badge">列上</span></td><td class="bible-en-name">1 Kings (1 Kgs)</td><td>列王紀上</td></tr>
+                                    <tr><td>舊約・歷史書</td><td>列王紀下</td><td><span class="bible-abbr-badge">列下</span></td><td class="bible-en-name">2 Kings (2 Kgs)</td><td>列王紀下</td></tr>
+                                    <tr><td>舊約・歷史書</td><td>編年紀上</td><td><span class="bible-abbr-badge">編上</span></td><td class="bible-en-name">1 Chronicles (1 Chr)</td><td>歷代志上</td></tr>
+                                    <tr><td>舊約・歷史書</td><td>編年紀下</td><td><span class="bible-abbr-badge">編下</span></td><td class="bible-en-name">2 Chronicles (2 Chr)</td><td>歷代志下</td></tr>
+                                    <tr><td>舊約・歷史書</td><td>厄斯德拉上</td><td><span class="bible-abbr-badge">厄上</span></td><td class="bible-en-name">Ezra (Ezr)</td><td>以斯拉記</td></tr>
+                                    <tr><td>舊約・歷史書</td><td>厄斯德拉下（乃赫米雅）</td><td><span class="bible-abbr-badge">厄下／乃</span></td><td class="bible-en-name">Nehemiah (Neh)</td><td>尼希米記</td></tr>
+                                    <tr><td>舊約・歷史書（次經）</td><td>多俾亞傳</td><td><span class="bible-abbr-badge">多</span></td><td class="bible-en-name">Tobit (Tob)</td><td class="bible-deutero-note">次經：多比傳（和合本未收）</td></tr>
+                                    <tr><td>舊約・歷史書（次經）</td><td>友弟德傳</td><td><span class="bible-abbr-badge">友</span></td><td class="bible-en-name">Judith (Jdt)</td><td class="bible-deutero-note">次經：猶滴傳（和合本未收）</td></tr>
+                                    <tr><td>舊約・歷史書</td><td>艾斯德爾傳</td><td><span class="bible-abbr-badge">艾</span></td><td class="bible-en-name">Esther (Est / Esth)</td><td>以斯帖記（不含希臘文補篇）</td></tr>
+                                    <tr><td>舊約・歷史書（次經）</td><td>瑪加伯上</td><td><span class="bible-abbr-badge">加上</span></td><td class="bible-en-name">1 Maccabees (1 Macc)</td><td class="bible-deutero-note">次經：瑪加比一書（和合本未收）</td></tr>
+                                    <tr><td>舊約・歷史書（次經）</td><td>瑪加伯下</td><td><span class="bible-abbr-badge">加下</span></td><td class="bible-en-name">2 Maccabees (2 Macc)</td><td class="bible-deutero-note">次經：瑪加比二書（和合本未收）</td></tr>
+
+                                    <!-- 智慧書 -->
+                                    <tr><td>舊約・智慧書</td><td>約伯傳</td><td><span class="bible-abbr-badge">約</span></td><td class="bible-en-name">Job (Job)</td><td>約伯記</td></tr>
+                                    <tr><td>舊約・智慧書</td><td>聖詠集</td><td><span class="bible-abbr-badge">詠</span></td><td class="bible-en-name">Psalms (Ps / Pss)</td><td>詩篇</td></tr>
+                                    <tr><td>舊約・智慧書</td><td>箴言</td><td><span class="bible-abbr-badge">箴</span></td><td class="bible-en-name">Proverbs (Prov)</td><td>箴言</td></tr>
+                                    <tr><td>舊約・智慧書</td><td>訓道篇</td><td><span class="bible-abbr-badge">訓</span></td><td class="bible-en-name">Ecclesiastes (Eccl / Qoh)</td><td>傳道書</td></tr>
+                                    <tr><td>舊約・智慧書</td><td>雅歌</td><td><span class="bible-abbr-badge">歌</span></td><td class="bible-en-name">Song of Songs (Song / Cant)</td><td>雅歌</td></tr>
+                                    <tr><td>舊約・智慧書（次經）</td><td>智慧篇</td><td><span class="bible-abbr-badge">智</span></td><td class="bible-en-name">Wisdom (Wis)</td><td class="bible-deutero-note">次經：所羅門智訓（和合本未收）</td></tr>
+                                    <tr><td>舊約・智慧書（次經）</td><td>德訓篇</td><td><span class="bible-abbr-badge">德</span></td><td class="bible-en-name">Sirach / Ecclesiasticus (Sir)</td><td class="bible-deutero-note">次經：便西拉智訓（和合本未收）</td></tr>
+
+                                    <!-- 先知書 -->
+                                    <tr><td>舊約・先知書</td><td>依撒意亞</td><td><span class="bible-abbr-badge">依</span></td><td class="bible-en-name">Isaiah (Is / Isa)</td><td>以賽亞書</td></tr>
+                                    <tr><td>舊約・先知書</td><td>耶肋米亞</td><td><span class="bible-abbr-badge">耶</span></td><td class="bible-en-name">Jeremiah (Jer)</td><td>耶利米書</td></tr>
+                                    <tr><td>舊約・先知書</td><td>哀歌</td><td><span class="bible-abbr-badge">哀</span></td><td class="bible-en-name">Lamentations (Lam)</td><td>耶利米哀歌</td></tr>
+                                    <tr><td>舊約・先知書（次經）</td><td>巴路克</td><td><span class="bible-abbr-badge">巴</span></td><td class="bible-en-name">Baruch (Bar)</td><td class="bible-deutero-note">次經：巴錄書（和合本未收）</td></tr>
+                                    <tr><td>舊約・先知書</td><td>厄則克耳</td><td><span class="bible-abbr-badge">則</span></td><td class="bible-en-name">Ezekiel (Ezek)</td><td>以西結書</td></tr>
+                                    <tr><td>舊約・先知書</td><td>達尼爾</td><td><span class="bible-abbr-badge">達</span></td><td class="bible-en-name">Daniel (Dan)</td><td>但以理書（不含補篇）</td></tr>
+                                    <tr><td>舊約・先知書</td><td>歐瑟亞</td><td><span class="bible-abbr-badge">歐</span></td><td class="bible-en-name">Hosea (Hos)</td><td>何西阿書</td></tr>
+                                    <tr><td>舊約・先知書</td><td>岳厄爾</td><td><span class="bible-abbr-badge">岳</span></td><td class="bible-en-name">Joel (Joel)</td><td>約珥書</td></tr>
+                                    <tr><td>舊約・先知書</td><td>亞毛斯</td><td><span class="bible-abbr-badge">亞</span></td><td class="bible-en-name">Amos (Amos)</td><td>阿摩司書</td></tr>
+                                    <tr><td>舊約・先知書</td><td>亞北底亞</td><td><span class="bible-abbr-badge">北</span></td><td class="bible-en-name">Obadiah (Obad)</td><td>俄巴底亞書</td></tr>
+                                    <tr><td>舊約・先知書</td><td>約納</td><td><span class="bible-abbr-badge">納</span></td><td class="bible-en-name">Jonah (Jon)</td><td>約拿書</td></tr>
+                                    <tr><td>舊約・先知書</td><td>米該亞</td><td><span class="bible-abbr-badge">米</span></td><td class="bible-en-name">Micah (Mic)</td><td>彌迦書</td></tr>
+                                    <tr><td>舊約・先知書</td><td>納鴻</td><td><span class="bible-abbr-badge">鴻</span></td><td class="bible-en-name">Nahum (Nah)</td><td>那鴻書</td></tr>
+                                    <tr><td>舊約・先知書</td><td>哈巴谷</td><td><span class="bible-abbr-badge">哈</span></td><td class="bible-en-name">Habakkuk (Hab)</td><td>哈巴谷書</td></tr>
+                                    <tr><td>舊約・先知書</td><td>索福尼亞</td><td><span class="bible-abbr-badge">索</span></td><td class="bible-en-name">Zephaniah (Zeph)</td><td>西番雅書</td></tr>
+                                    <tr><td>舊約・先知書</td><td>哈蓋</td><td><span class="bible-abbr-badge">蓋</span></td><td class="bible-en-name">Haggai (Hag)</td><td>哈該書</td></tr>
+                                    <tr><td>舊約・先知書</td><td>匝加利亞</td><td><span class="bible-abbr-badge">匝</span></td><td class="bible-en-name">Zechariah (Zech)</td><td>撒迦利亞書</td></tr>
+                                    <tr><td>舊約・先知書</td><td>瑪拉基亞</td><td><span class="bible-abbr-badge">拉</span></td><td class="bible-en-name">Malachi (Mal)</td><td>瑪拉基書</td></tr>
+
+                                    <!-- ==================== 新約 ==================== -->
+                                    <tr class="bible-group-row"><td colspan="5">新約全書（New Testament）— 公教與新教同為 27 卷</td></tr>
+
+                                    <!-- 福音書 -->
+                                    <tr><td>新約・福音書</td><td>瑪竇福音</td><td><span class="bible-abbr-badge">瑪</span></td><td class="bible-en-name">Matthew (Mt / Matt)</td><td>馬太福音</td></tr>
+                                    <tr><td>新約・福音書</td><td>瑪爾谷福音</td><td><span class="bible-abbr-badge">谷</span></td><td class="bible-en-name">Mark (Mk)</td><td>馬可福音</td></tr>
+                                    <tr><td>新約・福音書</td><td>路加福音</td><td><span class="bible-abbr-badge">路</span></td><td class="bible-en-name">Luke (Lk)</td><td>路加福音</td></tr>
+                                    <tr><td>新約・福音書</td><td>若望福音</td><td><span class="bible-abbr-badge">若</span></td><td class="bible-en-name">John (Jn)</td><td>約翰福音</td></tr>
+
+                                    <!-- 歷史書 -->
+                                    <tr><td>新約・歷史書</td><td>宗徒大事錄</td><td><span class="bible-abbr-badge">宗</span></td><td class="bible-en-name">Acts (Acts)</td><td>使徒行傳</td></tr>
+
+                                    <!-- 保祿書信 -->
+                                    <tr><td>新約・保祿書信</td><td>羅馬書</td><td><span class="bible-abbr-badge">羅</span></td><td class="bible-en-name">Romans (Rom)</td><td>羅馬書</td></tr>
+                                    <tr><td>新約・保祿書信</td><td>格林多前書</td><td><span class="bible-abbr-badge">格前</span></td><td class="bible-en-name">1 Corinthians (1 Cor)</td><td>哥林多前書</td></tr>
+                                    <tr><td>新約・保祿書信</td><td>格林多後書</td><td><span class="bible-abbr-badge">格後</span></td><td class="bible-en-name">2 Corinthians (2 Cor)</td><td>哥林多後書</td></tr>
+                                    <tr><td>新約・保祿書信</td><td>迦拉達書</td><td><span class="bible-abbr-badge">迦</span></td><td class="bible-en-name">Galatians (Gal)</td><td>加拉太書</td></tr>
+                                    <tr><td>新約・保祿書信</td><td>厄弗所書</td><td><span class="bible-abbr-badge">弗</span></td><td class="bible-en-name">Ephesians (Eph)</td><td>以弗所書</td></tr>
+                                    <tr><td>新約・保祿書信</td><td>斐理伯書</td><td><span class="bible-abbr-badge">斐</span></td><td class="bible-en-name">Philippians (Phil)</td><td>腓立比書</td></tr>
+                                    <tr><td>新約・保祿書信</td><td>哥羅森書</td><td><span class="bible-abbr-badge">哥</span></td><td class="bible-en-name">Colossians (Col)</td><td>歌羅西書</td></tr>
+                                    <tr><td>新約・保祿書信</td><td>得撒洛尼前書</td><td><span class="bible-abbr-badge">得前</span></td><td class="bible-en-name">1 Thessalonians (1 Thess)</td><td>帖撒羅尼迦前書</td></tr>
+                                    <tr><td>新約・保祿書信</td><td>得撒洛尼後書</td><td><span class="bible-abbr-badge">得後</span></td><td class="bible-en-name">2 Thessalonians (2 Thess)</td><td>帖撒羅尼迦後書</td></tr>
+                                    <tr><td>新約・保祿書信</td><td>弟茂德前書</td><td><span class="bible-abbr-badge">弟前</span></td><td class="bible-en-name">1 Timothy (1 Tim)</td><td>提摩太前書</td></tr>
+                                    <tr><td>新約・保祿書信</td><td>弟茂德後書</td><td><span class="bible-abbr-badge">弟後</span></td><td class="bible-en-name">2 Timothy (2 Tim)</td><td>提摩太後書</td></tr>
+                                    <tr><td>新約・保祿書信</td><td>弟鐸書</td><td><span class="bible-abbr-badge">鐸</span></td><td class="bible-en-name">Titus (Tit)</td><td>提多書</td></tr>
+                                    <tr><td>新約・保祿書信</td><td>費肋蒙書</td><td><span class="bible-abbr-badge">費</span></td><td class="bible-en-name">Philemon (Phlm)</td><td>腓利門書</td></tr>
+                                    <tr><td>新約・保祿書信</td><td>希伯來書</td><td><span class="bible-abbr-badge">希</span></td><td class="bible-en-name">Hebrews (Heb)</td><td>希伯來書</td></tr>
+
+                                    <!-- 公函（普通書信） -->
+                                    <tr><td>新約・公函（普通書信）</td><td>雅各伯書</td><td><span class="bible-abbr-badge">雅</span></td><td class="bible-en-name">James (Jas)</td><td>雅各書</td></tr>
+                                    <tr><td>新約・公函（普通書信）</td><td>伯多祿前書</td><td><span class="bible-abbr-badge">伯前</span></td><td class="bible-en-name">1 Peter (1 Pet)</td><td>彼得前書</td></tr>
+                                    <tr><td>新約・公函（普通書信）</td><td>伯多祿後書</td><td><span class="bible-abbr-badge">伯後</span></td><td class="bible-en-name">2 Peter (2 Pet)</td><td>彼得後書</td></tr>
+                                    <tr><td>新約・公函（普通書信）</td><td>若望一書</td><td><span class="bible-abbr-badge">若一</span></td><td class="bible-en-name">1 John (1 Jn)</td><td>約翰一書</td></tr>
+                                    <tr><td>新約・公函（普通書信）</td><td>若望二書</td><td><span class="bible-abbr-badge">若二</span></td><td class="bible-en-name">2 John (2 Jn)</td><td>約翰二書</td></tr>
+                                    <tr><td>新約・公函（普通書信）</td><td>若望三書</td><td><span class="bible-abbr-badge">若三</span></td><td class="bible-en-name">3 John (3 Jn)</td><td>約翰三書</td></tr>
+                                    <tr><td>新約・公函（普通書信）</td><td>猶達書</td><td><span class="bible-abbr-badge">猶</span></td><td class="bible-en-name">Jude (Jude)</td><td>猶大書</td></tr>
+
+                                    <!-- 默示文學／預言書 -->
+                                    <tr><td>新約・默示文學</td><td>若望默示錄</td><td><span class="bible-abbr-badge">默</span></td><td class="bible-en-name">Revelation (Rev)</td><td>啟示錄</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </details>
+
+                <details class="appendix-accordion" aria-labelledby="appendix-bible-comparison-title-2">
+                    <summary id="appendix-bible-comparison-title-2">二、詩作提及之聖經人物公教／新教譯名對照表</summary>
+                    <div class="appendix-accordion-body">
+                        <p class="appendix-intro-note">
+                            本表整理自本詩集已收錄作品（詩文、箋注及作者自述）中曾提及之聖經人物，並依<strong>英文名稱字母順序（A–Z）</strong>排列，點擊「見於詩作」欄之編號與詩題即可直達該詩。
+                        </p>
+
+                        <div class="catalog-table-wrap">
+                            <table class="catalog-table" id="appendix-figures-table">
+                                <thead>
+                                    <tr>
+                                        <th style="min-width: 155px;">英文名稱</th>
+                                        <th style="min-width: 120px;">公教名稱</th>
+                                        <th style="min-width: 120px;">新教名稱</th>
+                                        <th style="min-width: 185px;">主要出現的聖經章節</th>
+                                        <th style="min-width: 210px;">見於詩作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                <tr><td class="bible-en-name">Absalom</td><td>阿貝沙隆</td><td>押沙龍</td><td>〈撒下〉13–19</td><td>011《悼亡兄》、012《椰棗樹》、014《後木》</td></tr>
+                                <tr><td class="bible-en-name">Ahab</td><td>阿哈布</td><td>亞哈</td><td>〈列上〉16–22</td><td>019《狗族．其一》</td></tr>
+                                <tr><td class="bible-en-name">Amnon</td><td>阿默農</td><td>暗嫩</td><td>〈撒下〉13</td><td>011《悼亡兄》、012《椰棗樹》</td></tr>
+                                <tr><td class="bible-en-name">Asa</td><td>阿撒</td><td>亞撒</td><td>〈列上〉15、〈編下〉14–16</td><td>014《塔瑪爾之詩（其三）：後木》</td></tr>
+                                <tr><td class="bible-en-name">Balaam</td><td>巴郎</td><td>巴蘭</td><td>〈戶〉22–24</td><td>005《贊驢》</td></tr>
+                                <tr><td class="bible-en-name">Bathsheba</td><td>巴特舍巴</td><td>拔示巴</td><td>〈撒下〉11–12、〈列上〉1–2</td><td>009《叔能女子》、013《呱呱》</td></tr>
+                                <tr><td class="bible-en-name">David</td><td>達味</td><td>大衛</td><td>〈撒上〉16–〈列上〉2</td><td>004《前席》、006《貧弦》、009《叔能女子》、011《悼亡兄》、012《椰棗樹》、013《呱呱》、014《後木》</td></tr>
+                                <tr><td class="bible-en-name">Goliath</td><td>哥肋雅</td><td>歌利亞</td><td>〈撒上〉17</td><td>006《貧弦》</td></tr>
+                                <tr><td class="bible-en-name">Herod</td><td>黑落德</td><td>希律</td><td>〈瑪〉2</td><td>001《念聖母七苦》</td></tr>
+                                <tr><td class="bible-en-name">Isaac</td><td>依撒格</td><td>以撒</td><td>〈創〉21–35、〈瑪〉1</td><td>014《塔瑪爾之詩（其三）：後木》</td></tr>
+                                <tr><td class="bible-en-name">Jacob</td><td>雅各伯（若瑟之父）</td><td>雅各（約瑟之父）</td><td>〈瑪〉1:15-16</td><td>014《塔瑪爾之詩（其三）：後木》</td></tr>
+                                <tr><td class="bible-en-name">Jairus (and his daughter / Talitha)</td><td>雅依洛（及其女／塔里塔）</td><td>睚魯（及其女／大利大）</td><td>〈谷〉5:21-43、〈路〉8:40-56</td><td>026《朔望——婦與塔里塔》</td></tr>
+                                <tr><td class="bible-en-name">Jehu</td><td>耶胡</td><td>耶戶</td><td>〈列下〉9–10</td><td>019《狗族．其一》</td></tr>
+                                <tr><td class="bible-en-name">Jesse</td><td>葉瑟</td><td>耶西</td><td>〈撒上〉16–17、〈瑪〉1</td><td>014《塔瑪爾之詩（其三）：後木》</td></tr>
+                                <tr><td class="bible-en-name">Jesus Christ</td><td>耶穌基督</td><td>耶穌基督</td><td>四〈福音〉、全《新約》</td><td>001、002、005、014、017、019、024、026</td></tr>
+                                <tr><td class="bible-en-name">Jezebel</td><td>伊則貝耳</td><td>耶洗別</td><td>〈列上〉16–〈列下〉9</td><td>019《狗族．其一》</td></tr>
+                                <tr><td class="bible-en-name">Joab</td><td>約阿布</td><td>約押</td><td>〈撒下〉2–〈列上〉2</td><td>011《塔瑪爾之詩（其一）：悼亡兄》</td></tr>
+                                <tr><td class="bible-en-name">Joseph</td><td>若瑟</td><td>約瑟</td><td>〈瑪〉1–2、〈路〉1–2</td><td>001《念聖母七苦》、014《後木》</td></tr>
+                                <tr><td class="bible-en-name">Judah</td><td>猶大</td><td>猶大</td><td>〈創〉38、〈瑪〉1</td><td>014《塔瑪爾之詩（其三）：後木》</td></tr>
+                                <tr><td class="bible-en-name">Maacah (daughter of Talmai)</td><td>瑪阿加（達味之妃）</td><td>瑪迦（大衛之妻）</td><td>〈撒下〉3:3、〈編上〉3:2</td><td>014《塔瑪爾之詩（其三）：後木》</td></tr>
+                                <tr><td class="bible-en-name">Maacah (granddaughter of Absalom)</td><td>瑪阿加（阿彼雅之母）</td><td>瑪迦（亞比雅之母）</td><td>〈列上〉15:2、〈編下〉11:20、13:2</td><td>014《塔瑪爾之詩（其三）：後木》</td></tr>
+                                <tr><td class="bible-en-name">Mary (Blessed Virgin Mary)</td><td>瑪利亞（聖母）</td><td>馬利亞</td><td>四〈福音〉、〈宗〉1</td><td>001《念聖母七苦》、014《後木》、017《道自牙牙》</td></tr>
+                                <tr><td class="bible-en-name">Moses</td><td>梅瑟</td><td>摩西</td><td>〈出〉–〈申〉</td><td>017《道自牙牙》</td></tr>
+                                <tr><td class="bible-en-name">Nathan (the Prophet)</td><td>納堂（先知）</td><td>拿單（先知）</td><td>〈撒下〉7、12、〈列上〉1</td><td>004《前席——先知諫王》、013《呱呱》、014《後木》</td></tr>
+                                <tr><td class="bible-en-name">Noah</td><td>諾厄</td><td>挪亞</td><td>〈創〉6–9</td><td>023《七色路雙律》</td></tr>
+                                <tr><td class="bible-en-name">Perez</td><td>培勒茲</td><td>法勒斯</td><td>〈創〉38、〈瑪〉1</td><td>014《塔瑪爾之詩（其三）：後木》</td></tr>
+                                <tr><td class="bible-en-name">Rehoboam</td><td>勒哈貝罕</td><td>羅波安</td><td>〈列上〉11–14、〈編下〉10–12</td><td>014《塔瑪爾之詩（其三）：後木》</td></tr>
+                                <tr><td class="bible-en-name">Samuel</td><td>撒慕爾</td><td>撒母耳</td><td>〈撒上〉1–25</td><td>005《贊驢》</td></tr>
+                                <tr><td class="bible-en-name">Saul</td><td>撒烏耳</td><td>掃羅</td><td>〈撒上〉9–31</td><td>005《贊驢》、006《貧弦》</td></tr>
+                                <tr><td class="bible-en-name">Shulammite</td><td>叔拉米特</td><td>書拉密女</td><td>〈歌〉7:1</td><td>009《叔能女子》</td></tr>
+                                <tr><td class="bible-en-name">Simeon</td><td>西默盎</td><td>西面</td><td>〈路〉2:25-35</td><td>001《念聖母七苦》</td></tr>
+                                <tr><td class="bible-en-name">Solomon</td><td>撒羅滿</td><td>所羅門</td><td>〈撒下〉12、〈列上〉1–11</td><td>009《叔能女子》、014《後木》、024《譱（善）》</td></tr>
+                                <tr><td class="bible-en-name">Talmai (King of Geshur)</td><td>塔耳買</td><td>達買</td><td>〈撒下〉3:3、〈編上〉3:2</td><td>014《塔瑪爾之詩（其三）：後木》</td></tr>
+                                <tr><td class="bible-en-name">Tamar (ancient, daughter-in-law of Judah)</td><td>塔瑪爾（古）</td><td>他瑪</td><td>〈創〉38、〈瑪〉1:3</td><td>014《塔瑪爾之詩（其三）：後木》</td></tr>
+                                <tr><td class="bible-en-name">Tamar (daughter of David)</td><td>塔瑪爾（大）</td><td>他瑪</td><td>〈撒下〉13</td><td>011《悼亡兄》、012《椰棗樹》、014《後木》</td></tr>
+                                <tr><td class="bible-en-name">Tamar (daughter of Absalom)</td><td>塔瑪爾（小）</td><td>他瑪</td><td>〈撒下〉14:27</td><td>012《椰棗樹》、014《後木》</td></tr>
+                                <tr><td class="bible-en-name">Uriah</td><td>烏黎雅</td><td>烏利亞</td><td>〈撒下〉11</td><td>014《塔瑪爾之詩（其三）：後木》</td></tr>
+                                    <tr><td class="bible-en-name">Zerah</td><td>則辣黑</td><td>謝拉</td><td>〈創〉38、〈瑪〉1</td><td>014《塔瑪爾之詩（其三）：後木》</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </details>
             </article>
         </div>
     </section>
@@ -1548,8 +1855,8 @@
                     content: "中學時就學於觀塘瑪利諾書院，其後在香港城市大學創意媒體學院獲取學位，主修跨媒體批判。投身社會後，一直從事與教育相關工作，並曾於私立小學任教五年，為學生設計班本中文課程。\n\n於2023年領洗。因為先知納堂進諫達味王的故事而感動，取聖名為 Nathan。\n\n此外，作者亦是表達藝術工具「心靈拼貼®」(SoulCollage®) 的指導員。\n\n作者相信，信仰、藝術、心靈和教育四者，是密不可分，互相連繫的，亦希望他的個人志業，遵遁着這四頭馬車前進。\n\n作者電郵：billy.kaho@gmail.com\n　　　　　admin@yiresonanceacademy.biz"
                 },
                 appendix: {
-                    title: "附錄：新景律格律與圖例說明",
-                    content: "此處可放置近體詩格律簡介、平水韻／粵韻說明、或視覺圖例之詳細解說。"
+                    title: "附錄",
+                    content: "已於 HTML 靜態區塊建立公教與新教《聖經》書卷對照表。"
                 }
             },
 
@@ -2679,6 +2986,7 @@
                     <!-- 1. 詩題置頂，橫排 -->
                     <header class="poem-top-header">
                         <h1 class="poem-title">${poem.title}</h1>
+                    </header>
                     <!-- 2. 標題下方：左面為格律圖；右面為直排詩作資料（雙律時僅與上片格律圖置中對齊） -->
                     <div class="meta-prosody-grid">
                         <div class="prosody-left-box">
@@ -3056,8 +3364,26 @@
             }
         });
 
+        // 自動將附錄二表格「見於詩作」欄位中的詩作編號轉為可點擊跳轉的超連結
+        function linkifyAppendixPoems() {
+            const table = document.getElementById('appendix-figures-table');
+            if (!table) return;
+            const rows = table.querySelectorAll('tbody tr');
+            rows.forEach(tr => {
+                const poemCell = tr.cells[4];
+                if (!poemCell || poemCell.dataset.linked === '1') return;
+                poemCell.dataset.linked = '1';
+                poemCell.innerHTML = poemCell.innerHTML.replace(/(\d{3})(《[^》]+》)?/g, (match, code) => {
+                    const targetIndex = ANTHOLOGY_DATA.poems.findIndex(p => (p.code || p.num) === code);
+                    if (targetIndex === -1) return match;
+                    return `<a href="javascript:void(0)" class="appendix-poem-link" onclick="goToPage(${targetIndex})">${match}</a>`;
+                });
+            });
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
             bindTocSearchEvents();
+            linkifyAppendixPoems();
             renderSidebarList();
             renderTOC('catalog');
         });
